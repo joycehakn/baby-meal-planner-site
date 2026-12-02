@@ -42,7 +42,7 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 <div class="fields">
 <label>食材名稱<input name="name" required maxlength="50" placeholder="例如：雞蛋" autocomplete="off"></label>
 <label>分類<select name="category"><option>蛋白質</option><option>蔬菜</option><option>主食與高湯</option></select></label>
-<label>數量<input name="amount" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" value="1" required></label>
+<label>數量<input name="amount" type="text" inputmode="decimal" value="1" required></label>
 <label>單位<select name="unit"><option>克</option><option>毫升</option><option>顆</option><option>份</option><option>包</option></select></label>
 </div>
 <fieldset><legend>保存方式</legend><div class="actions" id="preservation"></div></fieldset>
@@ -375,7 +375,7 @@ function renderStock() {
    text.append(node("strong",item.name),node("p",item.storage+" · "+item.source,"muted"));
    const stepper = node("div","","actions stepper");
    const adjust = (direction,label) => {
-    const step = {克:10,毫升:10}[item.unit] ?? 1;
+    const step = item.category === "蔬菜" && item.unit === "顆" ? 0.25 : ({克:10,毫升:10}[item.unit] ?? 1);
     changeStock(item,direction*step);
     refresh();
     if (stockAmount(item)) focusMatching($("stock"),label);
@@ -530,6 +530,23 @@ function renderChoices() {
   }
  }
 }
+const amountField = fields.namedItem("amount");
+const categoryField = fields.namedItem("category");
+function updateAmountInput() {
+ const vegetable = categoryField.value === "蔬菜";
+ amountField.inputMode = vegetable ? "text" : "decimal";
+ amountField.placeholder = vegetable ? "例 1/4" : "";
+ amountField.setCustomValidity("");
+}
+function parseAmount(value,vegetable) {
+ const input = value.normalize("NFKC").trim();
+ const fraction = vegetable && /^(\d+)\s*[/⁄]\s*(\d+)$/.exec(input);
+ if (fraction) return Number(fraction[1])/Number(fraction[2]);
+ return /^(?:\d+(?:[.,]\d{1,2})?|[.,]\d{1,2})$/.test(input)
+  ? Number(input.replace(",","."))
+  : NaN;
+}
+categoryField.addEventListener("change",updateAmountInput);
 fields.namedItem("name").addEventListener("input",event => {
  const name = event.target.value.trim();
  const known = Object.values(ingredients).find(item => item.name === name);
@@ -541,6 +558,7 @@ fields.namedItem("name").addEventListener("input",event => {
  fields.namedItem("unit").value = known?.unit ?? (/高湯/.test(name) ? "毫升" : "克");
  selectedStorage = known?.storage ?? (frozen ? "冷凍" : dry ? "常溫" : "冷藏");
  event.target.setCustomValidity("");
+ updateAmountInput();
  renderChoices();
 });
 form.addEventListener("submit",event => {
@@ -552,16 +570,22 @@ form.addEventListener("submit",event => {
   nameInput.reportValidity();
   return;
  }
- const amountInput = fields.namedItem("amount");
- const amount = amountInput.valueAsNumber;
- if (!Number.isFinite(amount) || amount <= 0) return;
- const unit = name === "雞蛋" ? "顆" : fields.namedItem("unit").value;
- if (unit === "顆" && !Number.isInteger(amount)) {
-  amountInput.setCustomValidity("請輸入整數顆。");
-  amountInput.reportValidity();
+ const category = categoryField.value;
+ const vegetable = category === "蔬菜" && name !== "雞蛋";
+ const parsed = parseAmount(amountField.value,vegetable);
+ const amount = round(parsed);
+ if (!Number.isFinite(parsed) || amount < 0.01 || parsed > 1000000) {
+  amountField.setCustomValidity(vegetable ? "請輸入有效數量，例如 1/2、1/4 或 0.5。" : "請輸入 0.01 至 1,000,000 的有效數量。");
+  amountField.reportValidity();
   return;
  }
- const item = {name,unit,category:fields.namedItem("category").value,source:selectedSource,storage:selectedStorage};
+ const unit = name === "雞蛋" ? "顆" : fields.namedItem("unit").value;
+ if (!vegetable && unit === "顆" && !Number.isInteger(parsed)) {
+  amountField.setCustomValidity("請輸入整數顆。");
+  amountField.reportValidity();
+  return;
+ }
+ const item = {name,unit,category,source:selectedSource,storage:selectedStorage};
  changeStock(item,amount);
  if (Object.prototype.hasOwnProperty.call(stores,selectedSource)) {
   const quick = {...item,amount:name === "雞蛋" ? 10 : amount};
@@ -570,6 +594,7 @@ form.addEventListener("submit",event => {
   else state.quick[index] = quick;
  }
  form.reset();
+ updateAmountInput();
  selectedSource = "其他";
  selectedStorage = "冷藏";
  renderChoices();
@@ -642,6 +667,7 @@ for (const control of document.querySelectorAll("[data-tab]")) {
  });
 }
 renderChoices();
+updateAmountInput();
 renderAge();
 assign();
 refresh();
