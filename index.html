@@ -57,7 +57,8 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 <div class="fields">
 <label>起始日<input id="start" type="date" required min="1900-01-01" max="9999-12-29"></label>
 <label>料理風格<select id="style"><option value="all">全部風格</option><option value="oven">水波爐 NN-BS603</option><option value="masa">MASA料理</option><option value="lin">林姓主婦</option><option value="kids">適齡幼兒餐</option></select></label>
-</div></section><div id="days"></div>
+</div><p class="muted">平日晚餐每三餐輪替兩麵一飯。依《林姓主婦的家務事》搭配，料理包含的動植物蛋白質與蔬菜也會算入，需要時才加配餐。風格套用於主食。</p>
+<p class="muted">參考 2026 年發布的美國膳食指南，優先選全穀、搭配多樣蛋白質與蔬菜。指南提供每日份量，本頁用食材類別與家用備料份量規劃晚餐。<a href="https://cdn.realfood.gov/Daily%20Serving%20Sizes.pdf">每日份量參考</a></p></section><div id="days"></div>
 </div>
 <div id="shopping" hidden>
 <section class="card"><div class="section-head"><h2>採買清單</h2></div><p class="muted">週四 &amp; 週末採買，每週 1～2 次。清單已扣除冰箱庫存。</p></section>
@@ -120,7 +121,55 @@ const recipes = [
  ["玉米雞肉豆腐筆管麵","lin",0,"noodle",{pasta:75,corn:40,soft:80,mince:60,broth:90},["筆管麵煮軟，玉米煮熟壓碎。","以高湯煮熟雞絞肉，拌入搗細的嫩豆腐成稠醬。","加玉米和麵拌煮至熱透。"],["把筆管麵剖開剪短，拌入豆腐醬。","讓孩子用叉子叉取筆管麵。","保留一點豆腐顆粒，全家分盤。"]],
  ["帕瑪森菠菜雞肉義大利麵","lin",2,"noodle",{pasta:80,mince:80,spinach:45,cheese:12,broth:85},["義大利麵煮至可咀嚼，菠菜解凍剪短。","雞絞肉炒散至熟，加入菠菜與高湯煮熱。","拌入麵與帕瑪森起司，收汁後分盤。"],["把麵剪短，幼兒份減少起司。","用叉子練習取麵，起司少量。","一同享用清淡起司麵，桌上依口味調整。"]],
  ["帕瑪森南瓜蕃薯蛋盅","kids",2,"breakfast",{egg:1,pumpkin:80,yam:100,cheese:10},["南瓜及蕃薯蒸軟去皮，壓成泥。","拌入蛋液和少量帕瑪森起司，裝入耐熱杯。","蒸至中心完全凝固，稍涼後分杯。"],["減少起司，把蛋盅壓軟再吃。","用湯匙分口舀取。","用小杯把蛋盅直接端上桌共食。"]]
+,["雞肉豆腐菠菜烏龍麵","lin",0,"noodle",{udon:145,mince:60,soft:50,spinach:85,broth:155},
+ ["高湯煮滾，雞絞肉撥散煮透。","加入烏龍麵和菠菜煮到軟熟，放入嫩豆腐煮熱。"],["剪短麵和菠菜，壓散豆腐和雞肉。","以叉子和湯匙分口取食。","分碗後再調味。"]],
+ ["紅蘿蔔豆腐雞肉炊飯","lin",0,"main",{rice:65,mince:60,firm:50,carrot:85,broth:90},
+ ["米洗淨，豆腐切丁、紅蘿蔔切碎。","米、高湯與配料放進電鍋，依電鍋建議水量炊煮。","確認雞肉全熟、紅蘿蔔軟透後拌勻。"],["將豆腐和雞肉壓散，飯拌濕後分口。","用小湯匙練習舀飯。","保留軟嫩豆腐小丁，清淡共食。"]]
 ].map(([name,style,min,kind,items,steps,tips],id) => ({id,name,style,min,kind,items,steps,tips}));
+
+// 配餐參考《林姓主婦的家務事》。食材量是每大人份的家用備料基準。
+const dinnerSides = [
+ ["清蒸嫩豆腐",{soft:65},["嫩豆腐放入耐熱盤，蒸至中心熱透。"],["用湯匙切碎。","用湯匙分口。","分盤後再調味。"]],
+ ["原味蒸蛋",{egg:0.5},["蛋打散並加約兩倍體積的水，蒸到中心完全凝固。"],["放涼後分小口舀取。","練習用湯匙自己舀。","以小碗分裝共食。"]],
+ ["清蒸無刺魚片",{fish:60},["魚塊冷藏解凍、摸查魚刺，蒸透後再查一次。"],["捏散確認無刺。","用叉子分成無刺小片。","保留無刺魚片，清淡供餐。"]],
+ ["軟煮菠菜",{spinach:85},["菠菜煮至熟軟，瀝乾並剪短。"],["把葉和梗剪碎。","用叉子分口取食。","切短後分盤。"]],
+ ["清蒸紅蘿蔔",{carrot:85},["紅蘿蔔縱切薄片，蒸到叉子能輕鬆壓碎。"],["壓成軟泥或剪碎。","叉取軟嫩薄片。","保留薄片全家共食。"]],
+ ["菠菜拌嫩豆腐",{soft:60,spinach:85},["菠菜煮熟、瀝乾並剪短。","嫩豆腐蒸熱後拌入菠菜。"],["剪碎菠菜並壓散豆腐。","用湯匙練習分口。","保留豆腐薄塊，清淡供餐。"]],
+ ["紅蘿蔔嫩蒸蛋",{egg:0.5,carrot:85},["紅蘿蔔切碎蒸軟。","拌入打散的蛋和少量飲用水，蒸到中心完全凝固。"],["放涼壓碎再分口。","用湯匙舀全熟蛋。","切成軟嫩小塊上桌。"]]
+].map(([name,items,steps,tips]) => ({name,items,steps,tips}));
+const dinnerVegetables = ["spinach","carrot","radish","pumpkin","mushroom","babycorn","corn"];
+const vegetableTarget = 80;
+function dinnerBalanced(courses) {
+ const amounts = {};
+ for (const course of courses) {
+  for (const [id,amount] of Object.entries(course.items)) amounts[id] = (amounts[id] ?? 0)+amount;
+ }
+ return ["egg","fish","mince","thigh"].some(id => amounts[id] > 0) &&
+  ["soft","firm"].some(id => amounts[id] > 0) &&
+  dinnerVegetables.reduce((total,id) => total+(amounts[id] ?? 0),0) >= vegetableTarget;
+}
+const dinnerSets = recipes.filter(recipe => recipe.kind !== "breakfast").flatMap(staple => {
+ const choices = [[staple]];
+ for (const side of dinnerSides) {
+  for (const courses of choices.slice()) {
+   if (courses.length < 3 && !dinnerBalanced(courses)) choices.push([...courses,side]);
+  }
+ }
+ return choices.filter(courses => dinnerBalanced(courses) &&
+  courses.slice(1).every((_,i) => !dinnerBalanced(courses.filter((_,j) => j !== i+1))))
+  .map(courses => ({
+   ...staple,id:[staple.id,...courses.slice(1).map(course => course.name)].join("/"),courses
+  }));
+});
+const dinnerById = new Map(dinnerSets.map(set => [set.id,set]));
+
+// 平日連續三餐兩麵一飯，週末不占輪替名額。
+function weekdayStaple(date) {
+ const monday = Date.UTC(1970,0,5);
+ const days = Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-monday)/86400000);
+ const index = Math.floor(days/7)*5 + date.getDay()-1;
+ return ((index%3)+3)%3 === 2 ? "main" : "noodle";
+}
 
 const now = new Date();
 function ageMonths(date,birthday) {
@@ -238,13 +287,22 @@ function schedule() {
   const weekday = date.getDay();
   const weekend = weekday === 0 || weekday === 6;
   const meals = (weekend ? ["早餐","午餐","晚餐"] : ["晚餐"]).map(name => ({
-   key:dayKey(date)+"/"+name,name,weekend,canEatOut:weekend && name !== "早餐",
+   key:dayKey(date)+"/"+name,name,weekend,staple:weekend ? null : weekdayStaple(date),canEatOut:weekend && name !== "早餐",
    portions:!weekend && (weekday === 3 || weekday === 5) ? 1.5 : 2.5
   }));
   return {date,weekend,meals};
  });
 }
 function needed(recipe,meal) {
+ if (recipe.courses) {
+  const totals = new Map();
+  for (const course of recipe.courses) {
+   for (const {item,amount} of needed(course,meal)) {
+    totals.set(item,round((totals.get(item) ?? 0)+amount));
+   }
+  }
+  return Array.from(totals,([item,amount]) => ({item,amount}));
+ }
  return Object.entries(recipe.items).map(([id,amount]) => {
   const item = ingredients[id];
   const scaled = amount*meal.portions*factor;
@@ -252,13 +310,17 @@ function needed(recipe,meal) {
  });
 }
 function candidates(meal) {
- return recipes.filter(recipe => recipe.min <= stage &&
-  (state.style === "all" || recipe.style === state.style) &&
-  (meal.name === "早餐" ? recipe.kind === "breakfast" :
-   meal.weekend ? recipe.kind !== "breakfast" : recipe.kind === "noodle"));
+ const options = meal.weekend
+  ? recipes.filter(recipe => meal.name === "早餐" ? recipe.kind === "breakfast" : recipe.kind !== "breakfast")
+  : dinnerSets.filter(set => set.kind === meal.staple);
+ return options.filter(recipe => recipe.min <= stage && (state.style === "all" || recipe.style === state.style));
 }
 const away = meal => meal.canEatOut && !!state.away[meal.key];
-const currentRecipe = meal => recipes[state.plan[meal.key]];
+const currentRecipe = meal => {
+ const id = state.plan[meal.key];
+ return meal.weekend ? recipes[id] : dinnerById.get(id);
+};
+const stapleId = recipe => recipe.courses?.[0].id ?? recipe.id;
 const available = (item,reserved) => Math.max(0,round(stockAmount(item)-(reserved.get(itemKey(item)) ?? 0)));
 function reserve(recipe,meal,reserved) {
  for (const {item,amount} of needed(recipe,meal)) {
@@ -286,15 +348,16 @@ function assign(mode="fill",target="") {
    const ranked = options.filter(option => meal.key !== target || options.length === 1 || option !== old)
     .map(option => ({option,score:score(option,meal,reserved),random:Math.random()}));
    ranked.sort((a,b) => b.score[0]-a.score[0] || b.score[1]-a.score[1] ||
-    Number(used.has(a.option.id))-Number(used.has(b.option.id)) ||
-    Number(a.option === old)-Number(b.option === old) || b.option.min-a.option.min || a.random-b.random);
+    Number(used.has(stapleId(a.option)))-Number(used.has(stapleId(b.option))) ||
+    Number(a.option === old)-Number(b.option === old) ||
+    (a.option.courses?.length ?? 1)-(b.option.courses?.length ?? 1) || b.option.min-a.option.min || a.random-b.random);
    recipe = ranked[0]?.option;
   }
   if (!recipe) continue;
   next[meal.key] = recipe.id;
   if (!away(meal)) {
    reserve(recipe,meal,reserved);
-   used.add(recipe.id);
+   used.add(stapleId(recipe));
   }
  }
  state.plan = next;
@@ -473,7 +536,10 @@ function renderPlanner() {
     article.append(node("span",missing ? "缺 "+missing+" 項" : "✨ 冰箱庫存全齊","badge"+(missing ? " warn" : "")));
     const title = node("div","","row meal-title");
     const name = node("div");
-    name.append(node("h3",recipe.name),node("p",styles[recipe.style],"muted"));
+    const sides = recipe.courses?.slice(1) ?? [];
+    const stapleLabel = recipe.kind === "noodle" ? "麵食" : "米飯";
+    name.append(node("h3",recipe.name),node("p",recipe.courses ? stapleLabel+" · "+styles[recipe.style] : styles[recipe.style],"muted"));
+    if (sides.length) name.append(node("p","配餐 · "+sides.map(side => side.name).join("、"),"muted"));
     const controls = node("div","","actions");
     const items = node("div","","detail");
     const instructions = node("div","","detail");
@@ -485,12 +551,16 @@ function renderPlanner() {
       (remaining !== stockAmount(item) ? "（本餐可用 "+qty(remaining,item)+"）" : "")));
     }
     items.append(list);
-    const steps = node("ol");
-    for (const step of recipe.steps) steps.append(node("li",step));
-    instructions.append(steps,node("strong","共食小撇步"),node("p",recipe.tips[stage]+" "+stageTip[stage]));
+    for (const course of recipe.courses ?? [recipe]) {
+     if (sides.length) instructions.append(node("h3",course.name));
+     const steps = node("ol");
+     for (const step of course.steps) steps.append(node("li",step));
+     instructions.append(steps,node("strong","共食小撇步"),node("p",course.tips[stage]));
+    }
+    instructions.append(node("p",stageTip[stage],"muted"));
     controls.append(disclosure("🥬 食材","items",meal,items),disclosure("👩‍🍳 食譜","recipe",meal,instructions));
     title.append(name,controls);
-    const swap = button("🔄 換一道",() => {
+    const swap = button(sides.length ? "🔄 換一套" : "🔄 換一道",() => {
      assign("fill",meal.key);
      refresh();
      $(meal.key+"-swap")?.focus();
