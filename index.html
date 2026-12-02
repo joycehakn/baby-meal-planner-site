@@ -14,7 +14,7 @@ button,input,select{font:inherit;color:inherit}button,input,select{min-height:44
 .shell{width:min(100% - 2rem, 48rem);margin:auto}.mast{background:#eaf0e5;padding:1.8rem 0 1.4rem;border-bottom:1px solid #dce5d7}.brand{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}.mark{display:grid;place-items:center;background:#fff;border-radius:17px;width:52px;height:52px;font-size:1.6rem}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.7rem,5.5vw,2.45rem);letter-spacing:.04em}h2{font-size:1.22rem}h3{font-size:1rem}small,.muted{color:var(--muted);font-size:.875rem}
 nav{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);padding:.55rem 0}nav .shell{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}nav button{padding:.35rem .2rem;font-size:clamp(.82rem,3.5vw,1rem)}
 main{padding:1rem 0 3rem}.banner,.card{border-radius:18px;border:1px solid var(--line);padding:1rem;margin-bottom:1rem}.banner{background:var(--pale);border-color:#d6e4d5}.card{background:#fff;box-shadow:0 3px 12px #44352208}.section-head,.row,.actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.section-head,.row{justify-content:space-between}.section-head,.store,.meal{margin-bottom:.65rem}.store + .store,.meal + .meal,.stock + .stock{border-top:1px solid var(--line);padding-top:.75rem}.store:last-child,.meal:last-child{margin-bottom:0}.chips{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem}.chip{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:100%}.chip button{border:0;border-radius:0;background:transparent}.chip button + button{border-left:1px solid var(--line);width:44px}.chip.on{background:var(--pale);border-color:#c6dbc7}.badge{display:inline-block;background:var(--pale);border-radius:999px;padding:.2rem .65rem;font-weight:650;font-size:.875rem}.badge.warn{background:#f7eddb;color:#694d21}
-fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;margin-bottom:.25rem}label{display:grid;gap:.25rem}input,select{width:100%;min-width:0}.fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem}.fields label:first-child{grid-column:1/-1}.fields select{padding-inline:.35rem}.full{width:100%;margin-top:.35rem}.stock{padding:.35rem 0;overflow-wrap:anywhere}.count{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}.stepper button{min-width:44px}.meal-title{margin:.35rem 0}.detail{background:var(--paper);border-radius:12px;padding:.65rem .85rem;margin:.45rem 0}.detail ol,.detail ul{margin:.2rem 0;padding-left:1.35rem}.check{display:flex;align-items:center;gap:.7rem;min-height:48px;border-bottom:1px solid var(--line);padding:.3rem 0}.check input{appearance:auto;accent-color:var(--green);min-height:0;width:22px;height:22px;flex:none}.check span:last-child{margin-left:auto;white-space:nowrap}.status{min-height:1.5em;margin:.25rem 0;color:var(--muted)}.stock-display{border-bottom:0}.stock-actions{display:grid;justify-items:end;gap:.35rem}.stock-actions .stepper{flex-wrap:nowrap}[hidden]{display:none!important}
+fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;margin-bottom:.25rem}label{display:grid;gap:.25rem}input,select{width:100%;min-width:0}.fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem}.fields label:first-child{grid-column:1/-1}.fields select{padding-inline:.35rem}.full{width:100%;margin-top:.35rem}.stock{padding:.35rem 0;overflow-wrap:anywhere}.count{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}.stepper button{min-width:44px}.meal-title{margin:.35rem 0}.detail{background:var(--paper);border-radius:12px;padding:.65rem .85rem;margin:.45rem 0}.detail ol,.detail ul{margin:.2rem 0;padding-left:1.35rem}.check{display:flex;align-items:center;gap:.7rem;min-height:48px;border-bottom:1px solid var(--line);padding:.3rem 0}.check input{appearance:auto;accent-color:var(--green);min-height:0;width:22px;height:22px;flex:none}.check span:last-child{margin-left:auto;white-space:nowrap}.status{min-height:1.5em;margin:.25rem 0;color:var(--muted)}.stock-display{border-bottom:0}.stock-actions{display:grid;justify-items:end;gap:.35rem}.stock-actions .stepper{flex-wrap:nowrap}.avoid-list{list-style:none;padding:0;margin:.65rem 0 0}.avoid-list li{border-top:1px solid var(--line);padding:.5rem 0;overflow-wrap:anywhere}.avoid-list small{display:block}#avoid-status:not(:empty){margin-top:.5rem}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -58,7 +58,22 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 <label>起始日<input id="start" type="date" required min="1900-01-01" max="9999-12-29"></label>
 <label>料理風格<select id="style"><option value="all">全部風格</option><option value="oven">水波爐 NN-BS603</option><option value="masa">MASA料理</option><option value="lin">林姓主婦</option><option value="kids">適齡幼兒餐</option></select></label>
 </div><p class="muted">平日晚餐每三餐輪替兩麵一飯。依《林姓主婦的家務事》搭配，料理包含的動植物蛋白質與蔬菜也會算入，需要時才加配餐。風格套用於主食。</p>
-<p class="muted">參考 2026 年發布的美國膳食指南，優先選全穀、搭配多樣蛋白質與蔬菜。指南提供每日份量，本頁用食材類別與家用備料份量規劃晚餐。<a href="https://cdn.realfood.gov/Daily%20Serving%20Sizes.pdf">每日份量參考</a></p></section><div id="days"></div>
+<p class="muted">參考 2026 年發布的美國膳食指南，優先選全穀、搭配多樣蛋白質與蔬菜。指南提供每日份量，本頁用食材類別與家用備料份量規劃晚餐。<a href="https://cdn.realfood.gov/Daily%20Serving%20Sizes.pdf">每日份量參考</a></p></section>
+<section class="card" aria-labelledby="avoid-heading">
+<h2 id="avoid-heading">最近不喜歡吃的食物</h2>
+<p class="muted">加入後，排餐會避開一個月，也可以提早移除。</p>
+<form id="avoid-form">
+<fieldset><legend>避開的類型</legend><div class="actions" id="avoid-types">
+<button type="button" data-avoid="ingredient" aria-pressed="true">食材</button>
+<button type="button" data-avoid="recipe" aria-pressed="false">食譜</button>
+</div></fieldset>
+<label><span id="avoid-label">食材名稱</span><input id="avoid-name" type="text" list="avoid-suggestions" maxlength="50" placeholder="例如：菠菜" autocomplete="off" required></label>
+<datalist id="avoid-suggestions"></datalist>
+<button class="primary full" type="submit">加入暫避清單</button>
+</form>
+<ul id="avoid-list" class="avoid-list" hidden></ul>
+<p id="avoid-status" class="muted" role="status"></p>
+</section><div id="days"></div>
 </div>
 <div id="shopping" hidden>
 <section class="card"><div class="section-head"><h2>採買清單</h2></div><p class="muted">週四 &amp; 週末採買，每週 1～2 次。清單已扣除冰箱庫存。</p></section>
@@ -192,7 +207,7 @@ function parseDay(value,max="9999-12-29") {
  return year >= 1900 && value <= max && dayKey(date) === value ? date : null;
 }
 const storageKey = "agu-kitchen-v1";
-const initial = {birthday:"",stock:[],quick:defaults(),start:dayKey(now),style:"all",plan:{},away:{},checked:{}};
+const initial = {birthday:"",stock:[],quick:defaults(),start:dayKey(now),style:"all",plan:{},away:{},checked:{},avoid:[]};
 let state = initial;
 try {
  const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -201,6 +216,7 @@ try {
  $("storage").hidden = false;
 }
 if (!parseDay(state.start)) state.start = initial.start;
+if (!Array.isArray(state.avoid)) state.avoid = [];
 const birthdayInput = $("birthday");
 birthdayInput.min = "1900-01-01";
 birthdayInput.max = dayKey(now);
@@ -309,11 +325,39 @@ function needed(recipe,meal) {
   return {item,amount:item.unit === "顆" ? Math.round(scaled) : round(scaled)};
  });
 }
-function candidates(meal) {
+const avoidTypes = {ingredient:"食材",recipe:"食譜"};
+const avoidTerm = value => value.normalize("NFKC").toLowerCase().replace(/\s+/g,"");
+const foodAliases = {
+ egg:["蛋"], firm:["豆腐"], soft:["豆腐"], yam:["地瓜","番薯","甘藷"],
+ thigh:["雞肉"], mince:["雞肉"], broth:["雞肉","雞湯"], fish:["魚肉","魚片"],
+ pasta:["通心粉","筆管麵","螺旋麵"]
+};
+function monthLater(date) {
+ const month = date.getMonth()+1;
+ const lastDay = new Date(date.getFullYear(),month+1,0).getDate();
+ return dayKey(new Date(date.getFullYear(),month,Math.min(date.getDate(),lastDay),12));
+}
+function pruneAvoidList(today=dayKey(new Date())) {
+ const count = state.avoid.length;
+ state.avoid = state.avoid.filter(row => row && Object.prototype.hasOwnProperty.call(avoidTypes,row.type) &&
+  typeof row.name === "string" && avoidTerm(row.name) && parseDay(row.until) && row.until > today);
+ return state.avoid.length !== count;
+}
+function isAvoided(recipe) {
+ const parts = recipe.courses ?? [recipe];
+ return state.avoid.some(({type,name}) => {
+  const term = avoidTerm(name);
+  return parts.some(part => type === "recipe" ? avoidTerm(part.name).includes(term) :
+   Object.keys(part.items).some(id => avoidTerm(ingredients[id].name).includes(term) ||
+    (foodAliases[id] ?? []).some(alias => avoidTerm(alias).includes(term))));
+ });
+}
+function candidates(meal,checkAvoid=true) {
  const options = meal.weekend
   ? recipes.filter(recipe => meal.name === "早餐" ? recipe.kind === "breakfast" : recipe.kind !== "breakfast")
   : dinnerSets.filter(set => set.kind === meal.staple);
- return options.filter(recipe => recipe.min <= stage && (state.style === "all" || recipe.style === state.style));
+ return options.filter(recipe => recipe.min <= stage && (state.style === "all" || recipe.style === state.style) &&
+  (!checkAvoid || !isAvoided(recipe)));
 }
 const away = meal => meal.canEatOut && !!state.away[meal.key];
 const currentRecipe = meal => {
@@ -570,7 +614,10 @@ function renderPlanner() {
     article.append(title,items,instructions,swap);
     reserve(recipe,meal,reserved);
    } else if (!away(meal)) {
-    article.append(node("p","目前的料理風格沒有適合這一餐的食譜，請切換風格。","muted"));
+    const message = candidates(meal,false).length
+     ? "目前沒有符合暫避清單的食譜，請調整料理風格或暫避清單。"
+     : "目前的料理風格沒有適合這一餐的食譜，請切換風格。";
+    article.append(node("p",message,"muted"));
    }
    card.append(article);
   }
@@ -604,6 +651,7 @@ function renderShopping(rows) {
  $("purchase").disabled = !Object.keys(state.checked).length;
 }
 function refresh() {
+ if (pruneAvoidList()) assign();
  const rows = shoppingRows();
  state.checked = Object.fromEntries(rows.filter(row => state.checked[row.key] === row.amount)
   .map(row => [row.key,row.amount]));
@@ -612,7 +660,78 @@ function refresh() {
  renderStock();
  renderPlanner();
  renderShopping(rows);
+ renderAvoidList();
 }
+
+const avoidInput = $("avoid-name");
+let selectedAvoidType = "ingredient";
+const dinnerRecipeNames = [...new Set([...recipes,...dinnerSides].map(recipe => recipe.name))];
+function selectAvoidType(type) {
+ selectedAvoidType = type;
+ for (const control of $("avoid-types").querySelectorAll("button")) {
+  control.setAttribute("aria-pressed",String(control.dataset.avoid === type));
+ }
+ $("avoid-label").textContent = avoidTypes[type]+"名稱";
+ avoidInput.placeholder = type === "ingredient" ? "例如：菠菜" : "例如：南瓜嫩豆腐筆管麵";
+ avoidInput.setCustomValidity("");
+ const names = type === "ingredient" ? Object.values(ingredients).map(item => item.name) : dinnerRecipeNames;
+ $("avoid-suggestions").replaceChildren(...names.map(name => {
+  const option = node("option");
+  option.value = name;
+  return option;
+ }));
+}
+function renderAvoidList() {
+ const list = $("avoid-list");
+ list.replaceChildren();
+ list.hidden = !state.avoid.length;
+ for (const [index,entry] of state.avoid.entries()) {
+  const row = node("li","","row");
+  const label = node("div");
+  label.append(node("strong",entry.name),node("small",avoidTypes[entry.type]+" · "+entry.until+" 恢復排入"));
+  row.append(label,button("移除",() => {
+   state.avoid.splice(index,1);
+   assign();
+   refresh();
+   avoidInput.focus();
+   $("avoid-status").textContent = "已解除暫避「"+entry.name+"」。";
+  },"","解除暫避"+avoidTypes[entry.type]+" "+entry.name));
+  list.append(row);
+ }
+}
+for (const control of $("avoid-types").querySelectorAll("button")) {
+ control.addEventListener("click",() => selectAvoidType(control.dataset.avoid));
+}
+avoidInput.addEventListener("input",() => avoidInput.setCustomValidity(""));
+$("avoid-form").addEventListener("submit",event => {
+ event.preventDefault();
+ const name = avoidInput.value.trim();
+ if (!avoidTerm(name)) {
+  avoidInput.setCustomValidity("請輸入食材或食譜名稱。");
+  avoidInput.reportValidity();
+  return;
+ }
+ const date = new Date();
+ pruneAvoidList(dayKey(date));
+ const entry = {type:selectedAvoidType,name,until:monthLater(date)};
+ const existing = state.avoid.findIndex(row => row.type === entry.type && avoidTerm(row.name) === avoidTerm(name));
+ if (existing < 0) state.avoid.push(entry);
+ else state.avoid[existing] = entry;
+ avoidInput.value = "";
+ assign();
+ refresh();
+ $("avoid-status").textContent = "已暫避「"+name+"」，"+entry.until+" 恢復排入。";
+});
+function refreshExpiredAvoidList() {
+ if (!pruneAvoidList()) return;
+ assign();
+ refresh();
+}
+document.addEventListener("visibilitychange",() => {
+ if (!document.hidden) refreshExpiredAvoidList();
+});
+window.addEventListener("pageshow",refreshExpiredAvoidList);
+window.setInterval(refreshExpiredAvoidList,60000);
 
 const form = $("add");
 const fields = form.elements;
@@ -756,6 +875,7 @@ $("reroll").addEventListener("click",() => {
  announce("已依庫存重新排餐。");
 });
 $("purchase").addEventListener("click",() => {
+ refreshExpiredAvoidList();
  const picked = shoppingRows().filter(row => state.checked[row.key] === row.amount);
  for (const {item,amount} of picked) changeStock(item,amount);
  state.checked = {};
@@ -777,6 +897,8 @@ for (const control of document.querySelectorAll("[data-tab]")) {
 renderChoices();
 updateAmountInput();
 renderAge();
+selectAvoidType(selectedAvoidType);
+pruneAvoidList();
 assign();
 refresh();
 </script>
