@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAF8F5">
+<link rel="icon" href="data:,">
+<title>阿果的廚房</title>
+<style>
+:root{color-scheme:light;--green:#4A7C59;--paper:#FAF8F5;--line:#E5E0D8;--ink:#25392c;--muted:#565f55;--pale:#e8f1e7;font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.55}
+button,input,select{font:inherit;color:inherit}button,input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:.5rem .75rem}button{cursor:pointer;font-weight:650}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.primary,button[aria-current],button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.shell{width:min(100% - 2rem, 48rem);margin:auto}.mast{background:#eaf0e5;padding:1.8rem 0 1.4rem;border-bottom:1px solid #dce5d7}.brand{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}.mark{display:grid;place-items:center;background:#fff;border-radius:17px;width:52px;height:52px;font-size:1.6rem}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.7rem,5.5vw,2.45rem);letter-spacing:.04em}h2{font-size:1.22rem}h3{font-size:1rem}small,.muted{color:var(--muted);font-size:.875rem}
+nav{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);padding:.55rem 0}nav .shell{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}nav button{padding:.35rem .2rem;font-size:clamp(.82rem,3.5vw,1rem)}
+main{padding:1rem 0 3rem}.banner,.card{border-radius:18px;border:1px solid var(--line);padding:1rem;margin-bottom:1rem}.banner{background:var(--pale);border-color:#d6e4d5}.card{background:#fff;box-shadow:0 3px 12px #44352208}.section-head,.row,.actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.section-head,.row{justify-content:space-between}.section-head,.store,.meal{margin-bottom:.65rem}.store + .store,.meal + .meal,.stock + .stock{border-top:1px solid var(--line);padding-top:.75rem}.store:last-child,.meal:last-child{margin-bottom:0}.chips{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem}.chip{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:100%}.chip button{border:0;border-radius:0;background:transparent}.chip button + button{border-left:1px solid var(--line);width:44px}.chip.on{background:var(--pale);border-color:#c6dbc7}.badge{display:inline-block;background:var(--pale);border-radius:999px;padding:.2rem .65rem;font-weight:650;font-size:.875rem}.badge.warn{background:#f7eddb;color:#694d21}
+fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;margin-bottom:.25rem}label{display:grid;gap:.25rem}input,select{width:100%;min-width:0}.fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem}.fields label:first-child{grid-column:1/-1}.fields select{padding-inline:.35rem}.full{width:100%;margin-top:.35rem}.stock{padding:.35rem 0;overflow-wrap:anywhere}.count{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}.stepper button{min-width:44px}.meal-title{margin:.35rem 0}.detail{background:var(--paper);border-radius:12px;padding:.65rem .85rem;margin:.45rem 0}.detail ol,.detail ul{margin:.2rem 0;padding-left:1.35rem}.check{display:flex;align-items:center;gap:.7rem;min-height:48px;border-bottom:1px solid var(--line);padding:.3rem 0}.check input{appearance:auto;accent-color:var(--green);min-height:0;width:22px;height:22px;flex:none}.check span:last-child{margin-left:auto;white-space:nowrap}.status{min-height:1.5em;margin:.25rem 0;color:var(--muted)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="mast"><div class="shell brand"><span class="mark" aria-hidden="true">🍲</span><h1>阿果的廚房</h1><span class="badge" id="age"></span></div></header>
+<nav aria-label="主要分頁"><div class="shell">
+<button data-tab="inventory" aria-controls="inventory" aria-current="page">🧊 冰箱庫存</button>
+<button data-tab="planner" aria-controls="planner">🍜 三天菜單</button>
+<button data-tab="shopping" aria-controls="shopping">🛒 採買清單</button>
+</div></nav>
+<main class="shell">
+<aside class="banner">
+<div class="section-head"><strong id="stage"></strong><button id="birthday-toggle" type="button" aria-expanded="false" aria-controls="birthday-form">設定生日</button></div>
+<p id="stage-tip" class="muted"></p>
+<form id="birthday-form" hidden>
+<label>孩子的出生日期<input id="birthday" type="date" required></label>
+<p class="muted">生日與冰箱庫存儲存在這個瀏覽器，輸入資料不會上傳。</p>
+<div class="actions"><button class="primary" type="submit">儲存生日</button><button id="birthday-clear" type="button">清除生日</button></div>
+</form>
+</aside>
+<p id="storage" class="muted" hidden>瀏覽器目前無法儲存資料，本次操作會暫存在記憶體。</p>
+<div id="inventory">
+<section class="card"><div class="section-head"><h2>一鍵快選</h2><button id="restore">恢復預設項目</button></div><div id="quick"></div></section>
+<section class="card"><h2>手動新增食材</h2>
+<form id="add">
+<div class="fields">
+<label>食材名稱<input name="name" required maxlength="50" placeholder="例如：雞蛋" autocomplete="off"></label>
+<label>分類<select name="category"><option>蛋白質</option><option>蔬菜</option><option>主食與高湯</option></select></label>
+<label>數量<input name="amount" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" value="1" required></label>
+<label>單位<select name="unit"><option>克</option><option>毫升</option><option>顆</option><option>份</option><option>包</option></select></label>
+</div>
+<fieldset><legend>保存方式</legend><div class="actions" id="preservation"></div></fieldset>
+<fieldset><legend>購買來源</legend><div class="actions" id="source"></div></fieldset>
+<button class="primary full" type="submit">＋ 新增至冰箱</button>
+</form></section>
+<section class="card"><div class="section-head"><h2>現有庫存</h2><div class="actions"><button id="sample">載入範例</button><button id="clear">清空</button></div></div><div id="stock"></div></section>
+</div>
+<div id="planner" hidden>
+<section class="card"><div class="section-head"><h2>三天菜單</h2><button class="primary" id="reroll">✨ 重新排餐</button></div>
+<div class="fields">
+<label>起始日<input id="start" type="date" required min="1900-01-01" max="9999-12-29"></label>
+<label>料理風格<select id="style"><option value="all">全部風格</option><option value="oven">水波爐 NN-BS603</option><option value="masa">MASA料理</option><option value="lin">林姓主婦</option><option value="kids">適齡幼兒餐</option></select></label>
+</div></section><div id="days"></div>
+</div>
+<div id="shopping" hidden>
+<section class="card"><div class="section-head"><h2>採買清單</h2></div><p class="muted">週四 &amp; 週末採買，每週 1～2 次。清單已扣除冰箱庫存。</p></section>
+<div id="gaps"></div><button class="primary full" id="purchase">📥 已買入庫</button>
+</div>
+<p class="status" id="status" role="status"></p>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const stores = {全聯:"🛒 全聯福利中心",全家:"🏪 全家 FamiSuper"};
+const categories = ["蛋白質","蔬菜","主食與高湯"];
+const styles = {oven:"水波爐 NN-BS603",masa:"MASA料理",lin:"林姓主婦",kids:"適齡幼兒餐"};
+const ingredients = {};
+// 每筆依序為名稱、分類、店家、保存方式、單位及快選增加量。
+const catalog = {
+ egg:["雞蛋",0,"全聯","冷藏","顆",10], firm:["板豆腐",0,"全聯","冷藏","克",300],
+ soft:["嫩豆腐",0,"全聯","冷藏","克",300], corn:["玉米粒",1,"全聯","冷凍","克",300],
+ pumpkin:["削皮南瓜塊",1,"全聯","冷藏","克",300], radish:["白蘿蔔",1,"全聯","冷藏","克",400],
+ mushroom:["鴻喜菇",1,"全聯","冷藏","克",150], babycorn:["玉米筍",1,"全聯","冷藏","克",100],
+ carrot:["紅蘿蔔",1,"全聯","冷藏","克",200], udon:["冷凍烏龍麵",2,"全聯","冷凍","克",200],
+ pasta:["義大利麵(螺旋/筆管)",2,"全聯","常溫","克",500], yam:["烤蕃薯",2,"全家","冷藏","克",200],
+ spinach:["冷凍菠菜",1,"全家","冷凍","克",250], dumpling:["冷凍水餃",2,"全家","冷凍","顆",20],
+ bun:["冷凍包子",2,"全家","冷凍","顆",4], fish:["冷凍魚塊",0,"全家","冷凍","克",300],
+ mince:["冷凍雞絞肉",0,"全家","冷凍","克",300], broth:["冷凍雞高湯",2,"全家","冷凍","毫升",500],
+ rice:["米",2,"全聯","常溫","克",600], thigh:["去骨雞腿排",0,"全聯","冷藏","克",400],
+ cheese:["帕瑪森起司",0,"全聯","冷藏","克",100], soy:["低鈉醬油",2,"全聯","常溫","毫升",150]
+};
+const itemKey = item => JSON.stringify([item.name,item.unit]);
+for (const [id,[name,category,source,storage,unit,amount]] of Object.entries(catalog)) {
+ ingredients[id] = {name,category:categories[category],source,storage,unit,amount};
+}
+const defaults = () => Object.values(ingredients).slice(0,18).map(item => ({...item}));
+
+// 食材基準為一大人份。min 為解鎖階段，kind 為餐次用途。
+// 共食改編參考林姓主婦的家務事（日式炊飯）與 MASA の料理 ABC（絞肉親子丼）。
+// 水波爐程式及配件參考台灣 Panasonic NN-BS603 使用說明書。
+const recipes = [
+ ["豆腐丸子雞湯烏龍麵","oven",0,"noodle",{firm:60,mince:55,udon:150,broth:180,spinach:35},
+  ["捏碎豆腐與解凍雞絞肉拌勻，捏成扁圓小丸。","加滿水波爐水箱，參考自動烹調 21「蒸煮15分鐘」的配置，依丸子大小手動蒸透。","雞高湯煮滾，加入烏龍麵、菠菜與丸子煮軟。"],
+  ["壓扁丸子並把麵剪短。","用叉子叉起半塊丸子，練習分口咬麵。","分碗供餐，大人可在桌上加調味。"]],
+ ["南瓜嫩豆腐筆管麵","lin",0,"noodle",{pumpkin:90,soft:65,pasta:75,broth:85},["筆管麵煮軟。","南瓜以高湯煮爛，壓成稠醬。","拌入嫩豆腐與麵煮熱。"],["把筆管麵縱剖後剪短。","讓孩子叉取裹醬的麵。","保留部分南瓜丁增加口感。"]],
+ ["魚片菠菜烏龍湯麵","masa",0,"noodle",{fish:85,spinach:45,udon:150,broth:200},["魚塊冷藏解凍，摸查魚刺。","高湯煮麵與菠菜，放魚片煮透。","起鍋前再次檢查魚刺。"],["將魚捏散並剪短菠菜和麵。","叉起小魚片，練習分口咬麵。","保留魚片形狀，清湯共食。"]],
+ ["紅蘿蔔菠菜水餃湯","kids",0,"noodle",{dumpling:7,carrot:45,spinach:35,broth:180},["將紅蘿蔔切薄煮至可壓碎。","加入水餃與菠菜煮至內餡全熟。","選低鈉水餃，剪開確認熟透再上桌。"],["切開水餃，把餃皮剪短。","用叉子分切半顆水餃再吃。","用兒童筷夾水餃，搭配清湯。"]],
+ ["玉米滑蛋烏龍麵","kids",0,"noodle",{egg:1,udon:150,corn:45,broth:140},["高湯煮烏龍麵。","玉米煮軟後壓碎，加入鍋中。","拌入蛋液持續加熱至完全凝固。"],["壓碎玉米並剪短麵。","用叉子捲起少量麵條。","可用筷子夾麵，配全熟滑蛋。"]],
+ ["嫩雞鴻喜菇螺旋麵","masa",0,"noodle",{mince:75,mushroom:45,pasta:75,broth:85},["鴻喜菇切細，螺旋麵煮軟。","雞絞肉炒散至熟，加入菇和高湯煮透。","拌入麵收汁。"],["把菇剪碎，再把麵剪短。","用叉子叉麵，練習分口咬。","保留少量菇的口感，全家共食。"]],
+ ["蒸氣茶碗蒸佐烤蕃薯","oven",0,"breakfast",{egg:1,broth:110,yam:120},["解凍高湯後拌入打散的蛋，以濾網濾入耐熱杯。","參考水波爐自動烹調 22 日式茶碗蒸的容器與擺法，蒸至蛋液完全凝固。","另以水波爐蒸氣加熱熟蕃薯，去皮放涼。"],["蕃薯壓成濕潤小塊，用湯匙舀蒸蛋。","讓孩子用湯匙舀蛋、叉取蕃薯。","直接用小杯分裝，搭配去皮蕃薯。"]],
+ ["菠菜豆腐蒸蛋","masa",0,"breakfast",{egg:1,soft:70,spinach:35,broth:85},["菠菜煮熟擠乾切碎，與嫩豆腐放入耐熱碗。","蛋打散和高湯混合，倒入碗中。","蓋好以蒸鍋蒸至蛋液完全凝固。"],["拌碎豆腐和蛋，稍涼再餵。","練習用湯匙舀豆腐蛋。","保留豆腐丁，盛成小碗共食。"]],
+ ["蕃薯雞肉高湯拌飯","lin",0,"breakfast",{yam:100,mince:55,rice:55,broth:100},["米以高湯和適量水煮熟。","雞絞肉煮熟，烤蕃薯去皮壓碎。","與米飯拌勻，調成濕潤口感。"],["壓碎蕃薯和雞肉，以小湯匙分口。","練習自己舀少量拌飯。","留小塊蕃薯，搭配清淡雞肉飯。"]],
+ ["去皮包子佐南瓜蛋","kids",0,"breakfast",{bun:1,pumpkin:80,egg:1},["依包裝蒸熟低鈉小包子。","蒸軟南瓜並壓碎，拌入蛋液炒至全熟。","包子剪小，薄剝乾硬外皮後搭配南瓜蛋。"],["剪碎包子內餡與皮，搭濕潤南瓜蛋。","用叉子分開小塊包子。","把包子分半，搭配全熟南瓜蛋。"]],
+ ["南瓜雞肉濃燉飯","lin",0,"main",{rice:60,pumpkin:95,mince:65,broth:180},["雞絞肉拌炒至熟，加入米與南瓜丁。","加高湯與適量水煮至米粒軟熟。","把南瓜壓入飯中，收成濃稠燉飯。"],["雞肉壓碎，米飯煮至易壓散。","練習用湯匙舀飯。","保留小塊南瓜，全家共食。"]],
+ ["嫩豆腐雞肉親子蓋飯","masa",0,"main",{rice:65,egg:1,mince:65,soft:70,broth:90},["米洗淨煮熟。","高湯煮透雞絞肉與嫩豆腐。","加蛋煮至完全凝固，把帶汁配料鋪在飯上。"],["壓碎豆腐，飯拌汁後用小匙分口。","用湯匙練習舀帶料的飯。","雞肉與全熟蛋保留小塊。"]],
+ ["白蘿蔔魚片滑蛋燴飯","oven",0,"main",{rice:60,fish:75,egg:1,radish:75,broth:160},["先煮好米飯，白蘿蔔切丁以雞高湯煮軟。","水波爐自動烹調 11 是「滷燉10分鐘」，可參考手冊的根莖燉煮做法。魚片另外去刺並蒸透，再放進蘿蔔湯。","拌入蛋液煮至完全凝固，澆在飯上。"],["魚片捏散再查刺，把燴料拌濕米飯。","練習用湯匙分口，魚肉保持小片。","清淡共食，上桌前再查魚刺。"]],
+ ["玉米南瓜軟燴飯","kids",0,"main",{rice:60,corn:40,pumpkin:95,firm:75,broth:180},["米洗淨煮成軟飯。","用高湯把南瓜、玉米和豆腐煮軟，壓碎玉米及部分南瓜。","把稠醬拌入軟飯煮熱。"],["玉米確實壓碎，豆腐以湯匙切小。","藉由小匙練習自己舀飯。","用稠醬拌飯，保留一些南瓜丁。"]],
+ ["嫩烤魚菠菜烏龍麵","oven",1,"noodle",{fish:100,spinach:55,udon:160,broth:130},["確認魚塊無刺，擦乾表面。","水波爐以原廠雙面燒烤盤依手冊烤魚配置烤至全熟、表面微酥。","高湯煮烏龍麵和菠菜，盛碗後放上魚塊。"],["去掉烤皮、捏散去刺魚肉並剪短麵。","用叉子分魚肉，麵條分口咬斷。","保留嫩魚與微酥表面，確認無刺再共食。"]],
+ ["雞腿鴻喜菇日式電鍋炊飯","lin",1,"main",{thigh:90,rice:70,mushroom:50,carrot:35,broth:110},["米洗淨，去骨雞腿切塊，菇與紅蘿蔔切小。","內鍋加米、高湯與配料，按電鍋建議水量炊煮。","確認雞肉全熟後拌鬆，悶至米粒吸足湯汁。"],["把雞腿剁細並以高湯潤濕飯。","讓孩子用叉子叉雞肉，練習咬成小口。","保留米粒和無骨雞腿塊，清淡共食。"]],
+ ["雞腿玉米筍炒烏龍","masa",1,"noodle",{thigh:90,babycorn:55,udon:160,broth:65},["去骨雞腿切小塊炒熟。","玉米筍縱切煮軟，再與烏龍麵、高湯拌炒。","把雞腿拌回收汁。"],["雞肉剪細，玉米筍切薄並把麵剪短。","叉取雞腿塊，練習分口咬麵。","用兒童筷夾雞腿與玉米筍。"]],
+ ["照燒雞腿排佐鴻喜菇湯拌飯","oven",2,"main",{thigh:120,mushroom:45,rice:65,broth:150,soy:4},["先煮米飯。雞腿薄抹低鈉醬油，鴻喜菇和高湯裝入耐熱容器。","參考水波爐自動烹調 37 的上層烤、下層煮配置。此組合用手動燒烤煮熟雞肉，另加熱菇湯至滾。","確認雞腿熟透，切片搭配菇湯拌飯。"],["去皮剁細雞肉，飯用高湯拌軟。","切薄雞腿片，用叉子練習分口。","去骨雞腿切片，清淡照燒全家共享。"]],
+ ["水波爐嫩蒸雞肉拌烏龍","oven",0,"noodle",{mince:80,carrot:45,udon:155,broth:135},["雞絞肉以少量高湯拌鬆，放入耐熱盤，用水波爐手動蒸熟。","高湯加薄切紅蘿蔔與烏龍麵煮軟。","將蒸熟的雞絞肉拌入麵中，拌勻上桌。"],["把麵剪短，雞肉用叉子壓散。","用兒童叉分口取麵。","保留小塊雞肉，清淡共食。"]],
+ ["玉米雞肉豆腐筆管麵","lin",0,"noodle",{pasta:75,corn:40,soft:80,mince:60,broth:90},["筆管麵煮軟，玉米煮熟壓碎。","以高湯煮熟雞絞肉，拌入搗細的嫩豆腐成稠醬。","加玉米和麵拌煮至熱透。"],["把筆管麵剖開剪短，拌入豆腐醬。","讓孩子用叉子叉取筆管麵。","保留一點豆腐顆粒，全家分盤。"]],
+ ["帕瑪森菠菜雞肉義大利麵","lin",2,"noodle",{pasta:80,mince:80,spinach:45,cheese:12,broth:85},["義大利麵煮至可咀嚼，菠菜解凍剪短。","雞絞肉炒散至熟，加入菠菜與高湯煮熱。","拌入麵與帕瑪森起司，收汁後分盤。"],["把麵剪短，幼兒份減少起司。","用叉子練習取麵，起司少量。","一同享用清淡起司麵，桌上依口味調整。"]],
+ ["帕瑪森南瓜蕃薯蛋盅","kids",2,"breakfast",{egg:1,pumpkin:80,yam:100,cheese:10},["南瓜及蕃薯蒸軟去皮，壓成泥。","拌入蛋液和少量帕瑪森起司，裝入耐熱杯。","蒸至中心完全凝固，稍涼後分杯。"],["減少起司，把蛋盅壓軟再吃。","用湯匙分口舀取。","用小杯把蛋盅直接端上桌共食。"]]
+].map(([name,style,min,kind,items,steps,tips],id) => ({id,name,style,min,kind,items,steps,tips}));
+
+const now = new Date();
+function ageMonths(date,birthday) {
+ return (date.getFullYear()-birthday.getFullYear())*12 + date.getMonth()-birthday.getMonth() -
+  Number(date.getDate()<birthday.getDate());
+}
+let stage = 0;
+let factor = 1;
+const stageName = ["軟嫩指食過渡期","自主進食與口感進階期","幼兒園學齡共食期"];
+const stageTip = [
+ "煮到叉子能輕鬆壓碎，最多剪成 1.5–2 公分入口大小，再依咀嚼能力剪得更小。蛋液全熟。",
+ "練習使用叉子或兒童筷，讓孩子用牙齒分口咬斷。蛋液全熟。",
+ "和大人共食清淡家常菜，成人調味可在分盤後再添加。蛋液全熟。"
+];
+const dayKey = date => [date.getFullYear(),date.getMonth()+1,date.getDate()].map(n => String(n).padStart(2,"0")).join("-");
+function parseDay(value,max="9999-12-29") {
+ if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+ const [year,month,day] = value.split("-").map(Number);
+ const date = new Date(year,month-1,day,12);
+ return year >= 1900 && value <= max && dayKey(date) === value ? date : null;
+}
+const storageKey = "agu-kitchen-v1";
+const initial = {birthday:"",stock:[],quick:defaults(),start:dayKey(now),style:"all",plan:{},away:{},checked:{}};
+let state = initial;
+try {
+ const saved = JSON.parse(localStorage.getItem(storageKey));
+ if (saved && Array.isArray(saved.stock) && Array.isArray(saved.quick)) state = {...initial,...saved};
+} catch {
+ $("storage").hidden = false;
+}
+if (!parseDay(state.start)) state.start = initial.start;
+const birthdayInput = $("birthday");
+birthdayInput.min = "1900-01-01";
+birthdayInput.max = dayKey(now);
+function renderAge() {
+ const birthday = parseDay(state.birthday,dayKey(now));
+ const months = birthday ? ageMonths(now,birthday) : null;
+ stage = months >= 36 ? 2 : months >= 24 ? 1 : 0;
+ factor = [1,1.08,1.15][stage];
+ const ageLabel = birthday ? Math.floor(months/12)+" 歲 "+months%12+" 個月版" : "";
+ $("age").textContent = ageLabel;
+ $("age").hidden = !birthday;
+ $("stage").textContent = birthday ? ageLabel+" · "+stageName[stage]+" · "+factor.toFixed(2)+"×" : "成長階段";
+ $("stage-tip").textContent = !birthday ? "設定生日後，會依年齡調整菜單與份量。目前使用軟嫩食譜與基本份量。" :
+  months < 12 ? "菜單的最低適用階段為滿 1 歲。" : stageTip[stage];
+ $("birthday-toggle").textContent = birthday ? "更改生日" : "設定生日";
+ $("birthday-clear").hidden = !birthday;
+}
+function showBirthdayForm(open) {
+ $("birthday-form").hidden = !open;
+ $("birthday-toggle").setAttribute("aria-expanded",String(open));
+ if (open) {
+  birthdayInput.value = state.birthday;
+  birthdayInput.setCustomValidity("");
+  birthdayInput.focus();
+ } else {
+  $("birthday-toggle").focus();
+ }
+}
+function updateBirthday(value) {
+ state.birthday = value;
+ renderAge();
+ assign();
+ refresh();
+ showBirthdayForm(false);
+}
+$("birthday-toggle").addEventListener("click",() => showBirthdayForm($("birthday-form").hidden));
+birthdayInput.addEventListener("input",() => birthdayInput.setCustomValidity(""));
+$("birthday-form").addEventListener("submit",event => {
+ event.preventDefault();
+ if (!parseDay(birthdayInput.value,dayKey(now))) {
+  birthdayInput.setCustomValidity("請輸入今天或更早的有效日期。");
+  birthdayInput.reportValidity();
+  return;
+ }
+ updateBirthday(birthdayInput.value);
+ announce("已儲存生日。");
+});
+$("birthday-clear").addEventListener("click",() => {
+ updateBirthday("");
+ announce("已清除生日。");
+});
+function save() {
+ try {
+  localStorage.setItem(storageKey,JSON.stringify(state));
+  $("storage").hidden = true;
+ } catch {
+  $("storage").hidden = false;
+ }
+}
+
+const round = value => Math.round((value+Number.EPSILON)*100)/100;
+const format = value => value.toLocaleString("zh-TW",{maximumFractionDigits:2});
+const qty = (amount,item) => format(amount)+" "+item.unit;
+const stockAmount = item => state.stock.find(row => itemKey(row) === itemKey(item))?.amount ?? 0;
+function changeStock(item,delta) {
+ const key = itemKey(item);
+ const index = state.stock.findIndex(row => itemKey(row) === key);
+ const amount = round((state.stock[index]?.amount ?? 0)+delta);
+ if (amount <= 0) {
+  if (index >= 0) state.stock.splice(index,1);
+ } else if (index >= 0) {
+  state.stock[index] = {...state.stock[index],...item,amount};
+ } else {
+  state.stock.push({...item,amount});
+ }
+}
+function schedule() {
+ const first = parseDay(state.start);
+ return Array.from({length:3},(_,i) => {
+  const date = new Date(first);
+  date.setDate(first.getDate()+i);
+  const weekday = date.getDay();
+  const weekend = weekday === 0 || weekday === 6;
+  const meals = (weekend ? ["早餐","午餐","晚餐"] : ["晚餐"]).map(name => ({
+   key:dayKey(date)+"/"+name,name,weekend,canEatOut:weekend && name !== "早餐",
+   portions:!weekend && (weekday === 3 || weekday === 5) ? 1.5 : 2.5
+  }));
+  return {date,weekend,meals};
+ });
+}
+function needed(recipe,meal) {
+ return Object.entries(recipe.items).map(([id,amount]) => {
+  const item = ingredients[id];
+  const scaled = amount*meal.portions*factor;
+  return {item,amount:item.unit === "顆" ? Math.round(scaled) : round(scaled)};
+ });
+}
+function candidates(meal) {
+ return recipes.filter(recipe => recipe.min <= stage &&
+  (state.style === "all" || recipe.style === state.style) &&
+  (meal.name === "早餐" ? recipe.kind === "breakfast" :
+   meal.weekend ? recipe.kind !== "breakfast" : recipe.kind === "noodle"));
+}
+const away = meal => meal.canEatOut && !!state.away[meal.key];
+const currentRecipe = meal => recipes[state.plan[meal.key]];
+const available = (item,reserved) => Math.max(0,round(stockAmount(item)-(reserved.get(itemKey(item)) ?? 0)));
+function reserve(recipe,meal,reserved) {
+ for (const {item,amount} of needed(recipe,meal)) {
+  const key = itemKey(item);
+  reserved.set(key,round((reserved.get(key) ?? 0)+amount));
+ }
+}
+function score(recipe,meal,reserved) {
+ const rows = needed(recipe,meal);
+ const covered = rows.map(({item,amount}) => Math.min(1,available(item,reserved)/amount));
+ return [covered.filter(value => value === 1).length/rows.length,
+  covered.reduce((total,value) => total+value,0)/rows.length];
+}
+function assign(mode="fill",target="") {
+ const reserved = new Map();
+ const used = new Set();
+ const next = {};
+ for (const meal of schedule().flatMap(day => day.meals)) {
+  const options = candidates(meal);
+  const old = currentRecipe(meal);
+  const valid = options.includes(old);
+  const replace = !valid || (!away(meal) && (mode === "all" || meal.key === target));
+  let recipe = old;
+  if (replace) {
+   const ranked = options.filter(option => meal.key !== target || options.length === 1 || option !== old)
+    .map(option => ({option,score:score(option,meal,reserved),random:Math.random()}));
+   ranked.sort((a,b) => b.score[0]-a.score[0] || b.score[1]-a.score[1] ||
+    Number(used.has(a.option.id))-Number(used.has(b.option.id)) ||
+    Number(a.option === old)-Number(b.option === old) || b.option.min-a.option.min || a.random-b.random);
+   recipe = ranked[0]?.option;
+  }
+  if (!recipe) continue;
+  next[meal.key] = recipe.id;
+  if (!away(meal)) {
+   reserve(recipe,meal,reserved);
+   used.add(recipe.id);
+  }
+ }
+ state.plan = next;
+}
+function shoppingRows() {
+ const totals = new Map();
+ for (const meal of schedule().flatMap(day => day.meals)) {
+  const recipe = currentRecipe(meal);
+  if (!recipe || away(meal)) continue;
+  for (const {item,amount} of needed(recipe,meal)) {
+   const key = itemKey(item);
+   const row = totals.get(key) ?? {item,amount:0};
+   row.amount = round(row.amount+amount);
+   totals.set(key,row);
+  }
+ }
+ return Array.from(totals,([key,{item,amount}]) => {
+  const stocked = state.stock.find(row => itemKey(row) === key);
+  const source = Object.prototype.hasOwnProperty.call(stores,stocked?.source) ? stocked.source : item.source;
+  return {key,item:{...item,source},amount:round(amount-stockAmount(item))};
+ }).filter(row => row.amount > 0);
+}
+function node(tag,label,cls) {
+ const element = document.createElement(tag);
+ if (label) element.textContent = label;
+ if (cls) element.className = cls;
+ return element;
+}
+function button(label,action,cls,description) {
+ const element = node("button",label,cls);
+ element.type = "button";
+ if (description) element.setAttribute("aria-label",description);
+ element.addEventListener("click",action);
+ return element;
+}
+function announce(message) { $("status").textContent = message; }
+function renderQuick() {
+ $("quick").replaceChildren();
+ for (const [source,title] of Object.entries(stores)) {
+  const section = node("div","","store");
+  const chips = node("div","","chips");
+  section.append(node("h3",title),chips);
+  for (const [index,item] of state.quick.entries()) {
+   if (item.source !== source) continue;
+   const hasStock = stockAmount(item) > 0;
+   const chip = node("div","","chip"+(hasStock ? " on" : ""));
+   chip.append(button((hasStock ? "✓ " : "+ ")+item.name,() => {
+    changeStock(item,item.amount);
+    refresh();
+    focusMatching($("quick"),"加入 "+item.name+" "+qty(item.amount,item),source);
+    announce("已加入 "+item.name+" "+qty(item.amount,item));
+   },"","加入 "+item.name+" "+qty(item.amount,item)),button("×",() => {
+    state.quick.splice(index,1);
+    refresh();
+    $("restore").focus();
+    announce("已移除快選 "+item.name);
+   },"","移除快選 "+item.name));
+   chip.firstChild.dataset.source = source;
+   chips.append(chip);
+  }
+  if (!chips.children.length) chips.append(node("p","可從下方新增這間店的快選品項。","muted"));
+  $("quick").append(section);
+ }
+}
+function focusMatching(parent,label,source) {
+ Array.from(parent.querySelectorAll("button")).find(el => el.getAttribute("aria-label") === label &&
+  (!source || el.dataset.source === source))?.focus();
+}
+function renderStock() {
+ $("stock").replaceChildren();
+ $("clear").disabled = !state.stock.length;
+ if (!state.stock.length) $("stock").append(node("p","冰箱庫存是空的。可使用快選、新增食材或載入範例。","muted"));
+ for (const category of categories) {
+  const rows = state.stock.filter(item => item.category === category);
+  if (!rows.length) continue;
+  const section = node("div","","store");
+  section.append(node("h3",category));
+  for (const item of rows) {
+   const row = node("div","","row stock");
+   const text = node("div");
+   text.append(node("strong",item.name),node("p",item.storage+" · "+item.source,"muted"));
+   const stepper = node("div","","actions stepper");
+   const adjust = (direction,label) => {
+    const step = {克:10,毫升:10}[item.unit] ?? 1;
+    changeStock(item,direction*step);
+    refresh();
+    if (stockAmount(item)) focusMatching($("stock"),label);
+    else $("sample").focus();
+    announce(item.name+" 庫存 "+qty(stockAmount(item),item));
+   };
+   const decrease = "減少 "+item.name+"（"+item.unit+"）";
+   const increase = "增加 "+item.name+"（"+item.unit+"）";
+   stepper.append(button("−",() => adjust(-1,decrease),"",decrease),
+    node("span",qty(item.amount,item),"count"),button("＋",() => adjust(1,increase),"",increase));
+   row.append(text,stepper);
+   section.append(row);
+  }
+  $("stock").append(section);
+ }
+}
+
+const expanded = new Set();
+function disclosure(label,type,meal,panel) {
+ const key = meal.key+"/"+type;
+ panel.id = "detail-"+meal.key.replace("/","-")+"-"+type;
+ panel.hidden = !expanded.has(key);
+ const control = button(label,() => {
+  panel.hidden = !panel.hidden;
+  if (panel.hidden) expanded.delete(key);
+  else expanded.add(key);
+  control.setAttribute("aria-expanded",String(!panel.hidden));
+ });
+ control.setAttribute("aria-expanded",String(!panel.hidden));
+ control.setAttribute("aria-controls",panel.id);
+ return control;
+}
+function renderPlanner() {
+ $("start").value = state.start;
+ $("style").value = state.style;
+ $("days").replaceChildren();
+ const reserved = new Map();
+ for (const day of schedule()) {
+  const card = node("section","","card");
+  const dateLabel = new Intl.DateTimeFormat("zh-TW",{month:"numeric",day:"numeric",weekday:"short"}).format(day.date);
+  const header = node("div","","section-head");
+  header.append(node("h2",dateLabel),node("span",day.weekend ? "假日居家日" : "平日托嬰日","badge"));
+  card.append(header);
+  for (const meal of day.meals) {
+   const article = node("article","","meal");
+   const row = node("div","","row");
+   row.append(node("strong",meal.name+(away(meal) ? " · 外食" : " · "+meal.portions+" 大人份")));
+   if (meal.canEatOut) row.append(button(away(meal) ? "🏠 改為自煮" : "🍽️ 切換外食",() => {
+    if (away(meal)) delete state.away[meal.key];
+    else state.away[meal.key] = true;
+    refresh();
+    $(meal.key+"-away")?.focus();
+   }));
+   if (meal.canEatOut) row.lastChild.id = meal.key+"-away";
+   article.append(row);
+   const recipe = currentRecipe(meal);
+   if (!away(meal) && recipe) {
+    const rows = needed(recipe,meal);
+    const missing = rows.filter(({item,amount}) => available(item,reserved) < amount).length;
+    article.append(node("span",missing ? "缺 "+missing+" 項" : "✨ 冰箱庫存全齊","badge"+(missing ? " warn" : "")));
+    const title = node("div","","row meal-title");
+    const name = node("div");
+    name.append(node("h3",recipe.name),node("p",styles[recipe.style],"muted"));
+    const controls = node("div","","actions");
+    const items = node("div","","detail");
+    const instructions = node("div","","detail");
+    const list = node("ul");
+    for (const {item,amount} of rows) {
+     const remaining = available(item,reserved);
+     list.append(node("li",item.name+" · 需 "+qty(amount,item)+"／冰箱 "+qty(stockAmount(item),item)+
+      (remaining !== stockAmount(item) ? "（本餐可用 "+qty(remaining,item)+"）" : "")));
+    }
+    items.append(list);
+    const steps = node("ol");
+    for (const step of recipe.steps) steps.append(node("li",step));
+    instructions.append(steps,node("strong","共食小撇步"),node("p",recipe.tips[stage]+" "+stageTip[stage]));
+    controls.append(disclosure("🥬 食材","items",meal,items),disclosure("👩‍🍳 食譜","recipe",meal,instructions));
+    title.append(name,controls);
+    const swap = button("🔄 換一道",() => {
+     assign("fill",meal.key);
+     refresh();
+     $(meal.key+"-swap")?.focus();
+    });
+    swap.id = meal.key+"-swap";
+    swap.disabled = candidates(meal).length < 2;
+    article.append(title,items,instructions,swap);
+    reserve(recipe,meal,reserved);
+   } else if (!away(meal)) {
+    article.append(node("p","目前的料理風格沒有適合這一餐的食譜，請切換風格。","muted"));
+   }
+   card.append(article);
+  }
+  $("days").append(card);
+ }
+}
+function renderShopping(rows) {
+ $("gaps").replaceChildren();
+ for (const [source,title] of Object.entries(stores)) {
+  const gaps = rows.filter(row => row.item.source === source);
+  if (!gaps.length) continue;
+  const card = node("section","","card");
+  card.append(node("h3",title));
+  for (const {item,key,amount} of gaps) {
+   const label = node("label","","check");
+   const check = node("input");
+   check.type = "checkbox";
+   check.checked = state.checked[key] === amount;
+   check.addEventListener("change",() => {
+    if (check.checked) state.checked[key] = amount;
+    else delete state.checked[key];
+    $("purchase").disabled = !Object.keys(state.checked).length;
+    save();
+   });
+   label.append(check,node("span",item.name),node("span",qty(amount,item)));
+   card.append(label);
+  }
+  $("gaps").append(card);
+ }
+ if (!rows.length) $("gaps").append(node("p","目前沒有需要採買的食材。","banner"));
+ $("purchase").disabled = !Object.keys(state.checked).length;
+}
+function refresh() {
+ const rows = shoppingRows();
+ state.checked = Object.fromEntries(rows.filter(row => state.checked[row.key] === row.amount)
+  .map(row => [row.key,row.amount]));
+ save();
+ renderQuick();
+ renderStock();
+ renderPlanner();
+ renderShopping(rows);
+}
+
+const form = $("add");
+const fields = form.elements;
+let selectedStorage = "冷藏";
+let selectedSource = "其他";
+function renderChoices() {
+ for (const [container,options,current,select] of [
+  ["preservation",["冷藏","冷凍","常溫"],selectedStorage,value => { selectedStorage = value; }],
+  ["source",["全聯","全家","其他"],selectedSource,value => { selectedSource = value; }]
+ ]) {
+  const choices = $(container);
+  choices.replaceChildren();
+  for (const option of options) {
+   const control = button(option,() => {
+    select(option);
+    renderChoices();
+    Array.from(choices.children).find(child => child.textContent === option)?.focus();
+   });
+   control.setAttribute("aria-pressed",String(current === option));
+   choices.append(control);
+  }
+ }
+}
+fields.namedItem("name").addEventListener("input",event => {
+ const name = event.target.value.trim();
+ const known = Object.values(ingredients).find(item => item.name === name);
+ const frozen = name.includes("冷凍");
+ const dry = /乾|米$|麵條|麵粉|燕麥|罐頭|醬油/.test(name);
+ const staple = /飯|米|麵|餃|包子|饅頭|地瓜|番薯|蕃薯|高湯|燕麥|馬鈴薯|醬油/.test(name);
+ const protein = /蛋|肉|魚|豆腐|干貝|蝦|起司|雞|牛|豬|豆干/.test(name);
+ fields.namedItem("category").value = known?.category ?? categories[staple ? 2 : protein ? 0 : 1];
+ fields.namedItem("unit").value = known?.unit ?? (/高湯/.test(name) ? "毫升" : "克");
+ selectedStorage = known?.storage ?? (frozen ? "冷凍" : dry ? "常溫" : "冷藏");
+ event.target.setCustomValidity("");
+ renderChoices();
+});
+form.addEventListener("submit",event => {
+ event.preventDefault();
+ const nameInput = fields.namedItem("name");
+ const name = nameInput.value.trim();
+ if (!name) {
+  nameInput.setCustomValidity("請輸入食材名稱。");
+  nameInput.reportValidity();
+  return;
+ }
+ const amountInput = fields.namedItem("amount");
+ const amount = amountInput.valueAsNumber;
+ if (!Number.isFinite(amount) || amount <= 0) return;
+ const unit = name === "雞蛋" ? "顆" : fields.namedItem("unit").value;
+ if (unit === "顆" && !Number.isInteger(amount)) {
+  amountInput.setCustomValidity("請輸入整數顆。");
+  amountInput.reportValidity();
+  return;
+ }
+ const item = {name,unit,category:fields.namedItem("category").value,source:selectedSource,storage:selectedStorage};
+ changeStock(item,amount);
+ if (Object.prototype.hasOwnProperty.call(stores,selectedSource)) {
+  const quick = {...item,amount:name === "雞蛋" ? 10 : amount};
+  const index = state.quick.findIndex(row => row.source === selectedSource && itemKey(row) === itemKey(item));
+  if (index < 0) state.quick.push(quick);
+  else state.quick[index] = quick;
+ }
+ form.reset();
+ selectedSource = "其他";
+ selectedStorage = "冷藏";
+ renderChoices();
+ refresh();
+ announce("已新增 "+name+" "+qty(amount,item));
+});
+fields.namedItem("amount").addEventListener("input",event => event.target.setCustomValidity(""));
+fields.namedItem("unit").addEventListener("change",() => fields.namedItem("amount").setCustomValidity(""));
+fields.namedItem("name").addEventListener("input",() => fields.namedItem("amount").setCustomValidity(""));
+$("restore").addEventListener("click",() => {
+ state.quick = defaults();
+ refresh();
+ announce("已恢復預設快選品項。");
+});
+$("sample").addEventListener("click",() => {
+ for (const id of ["egg","udon","pasta","firm","pumpkin","mushroom","spinach","mince","broth","rice"]) {
+  const item = ingredients[id];
+  if (!stockAmount(item)) changeStock(item,item.amount);
+ }
+ refresh();
+ announce("已補入範例食材。");
+});
+$("clear").addEventListener("click",() => {
+ if (!window.confirm("確定清空所有冰箱庫存？")) return;
+ state.stock = [];
+ refresh();
+ $("sample").focus();
+ announce("已清空冰箱庫存。");
+});
+$("start").addEventListener("change",event => {
+ if (!parseDay(event.target.value)) {
+  event.target.value = state.start;
+  announce("請選擇有效的起始日。");
+  return;
+ }
+ state.start = event.target.value;
+ expanded.clear();
+ assign();
+ refresh();
+ announce("已更新菜單起始日。");
+});
+$("style").addEventListener("change",event => {
+ state.style = event.target.value;
+ assign();
+ refresh();
+ announce("已更新料理風格。");
+});
+$("reroll").addEventListener("click",() => {
+ assign("all");
+ refresh();
+ announce("已依庫存重新排餐。");
+});
+$("purchase").addEventListener("click",() => {
+ const picked = shoppingRows().filter(row => state.checked[row.key] === row.amount);
+ for (const {item,amount} of picked) changeStock(item,amount);
+ state.checked = {};
+ refresh();
+ announce("已將 "+picked.length+" 項採買食材加入冰箱。");
+});
+for (const control of document.querySelectorAll("[data-tab]")) {
+ control.addEventListener("click",() => {
+  for (const tab of document.querySelectorAll("[data-tab]")) {
+   const active = tab === control;
+   $(tab.dataset.tab).hidden = !active;
+   if (active) tab.setAttribute("aria-current","page");
+   else tab.removeAttribute("aria-current");
+  }
+  announce("");
+  window.scrollTo(0,0);
+ });
+}
+renderChoices();
+renderAge();
+assign();
+refresh();
+</script>
+<noscript><p class="shell">請開啟 JavaScript 以使用阿果的廚房。</p></noscript>
+</body>
+</html>
