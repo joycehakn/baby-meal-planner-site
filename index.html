@@ -24,18 +24,23 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 .storage-legend span{display:inline-flex;align-items:center;gap:.2rem}.storage-legend .storage-marker{height:15px}
 .stock-amount{flex:none;color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums}
 #current-stock{scroll-margin-top:4.5rem}.stock-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.stock-icon{width:44px;flex:none;padding:0;font-size:1.16rem;color:var(--muted)}.stock-editor{display:flex;align-items:center;gap:.25rem;flex:none}.stock-editor input{width:4.4rem;padding:.35rem}.stock-editor button{padding:0;width:44px;flex:none}.stock-finish,.chip-remove{font-size:1.15rem;color:var(--muted)}#stock-notice:empty{display:none}
-.age-toggle{min-height:44px;padding:.25rem .65rem;border-radius:999px;border-color:#c7d7bf;background:#f7faf4;color:#30492b;font-size:.875rem;font-weight:700;white-space:nowrap}.birthday-settings{margin-top:.7rem;padding:.75rem;border-radius:12px;border:1px solid var(--line);background:#fff}.birthday-settings p{margin:.4rem 0}
+.header-age-row{display:flex;justify-content:flex-end;margin-top:.35rem}.age-panel{margin:.55rem 0 0}.age-toggle{min-height:44px;padding:.25rem .65rem;border-radius:999px;border-color:#c7d7bf;background:#f7faf4;color:#30492b;font-size:.875rem;font-weight:700;white-space:nowrap}.birthday-settings{margin-top:.7rem;padding:.75rem;border-radius:12px;border:1px solid var(--line);background:#fff}.birthday-settings p{margin:.4rem 0}
 @media(max-width:360px){.brand{gap:.45rem}.brand .mark{width:38px;height:38px;border-radius:12px}.brand h1{font-size:1.45rem;letter-spacing:.02em}.age-toggle{padding-inline:.45rem}}
 </style>
 </head>
 <body>
-<header class="mast"><div class="shell brand"><span class="mark" aria-hidden="true">🍲</span><h1>阿果的廚房</h1><button class="age-toggle" id="birthday-toggle" type="button" aria-expanded="false" aria-controls="birthday-form">設定生日</button></div>
+<header class="mast"><div class="shell brand"><span class="mark" aria-hidden="true">🍲</span><h1>阿果的廚房</h1></div>
 <div class="shell">
+<div class="header-age-row"><button class="age-toggle" id="birthday-toggle" type="button" aria-expanded="false" aria-controls="age-panel">設定生日</button></div>
+<aside class="banner age-panel" id="age-panel" aria-labelledby="age-stage" hidden>
+<div class="section-head"><strong id="age-stage"></strong><button id="birthday-edit" type="button" aria-expanded="false" aria-controls="birthday-form">更改生日</button></div>
+<p id="age-tip" class="muted"></p>
 <form id="birthday-form" class="birthday-settings" aria-label="生日設定" hidden>
 <label>孩子的出生日期<input id="birthday" type="date" required></label>
 <p class="muted">生日只儲存在這個瀏覽器。</p>
 <div class="actions"><button class="primary" type="submit">儲存生日</button><button id="birthday-clear" type="button">清除生日</button></div>
 </form>
+</aside>
 </div></header>
 <nav aria-label="主要分頁"><div class="shell">
 <button data-tab="inventory" aria-controls="inventory" aria-current="page">🧊 冰箱庫存</button>
@@ -212,6 +217,7 @@ function ageMonths(date,birthday) {
 }
 let stage = 0;
 let factor = 1;
+const stageNames = ["軟嫩指食過渡期","自主進食與口感進階期","幼兒園學齡共食期"];
 const stageTip = [
  "煮到叉子能輕鬆壓碎，最多剪成 1.5–2 公分入口大小，再依咀嚼能力剪得更小。蛋液全熟。",
  "練習使用叉子或兒童筷，讓孩子用牙齒分口咬斷。蛋液全熟。",
@@ -255,21 +261,34 @@ function renderAge() {
  const months = birthday ? ageMonths(now,birthday) : null;
  stage = months >= 36 ? 2 : months >= 24 ? 1 : 0;
  factor = [1,1.08,1.15][stage];
- const ageLabel = birthday ? Math.floor(months/12)+" 歲 "+months%12+" 個月" : "設定生日";
+ const years = Math.floor(months/12);
+ const remainingMonths = months%12;
+ const ageLabel = years+" 歲 "+remainingMonths+" 個月";
  const control = $("birthday-toggle");
- control.textContent = ageLabel;
- control.setAttribute("aria-label",birthday ? ageLabel+"，設定生日" : ageLabel);
+ control.textContent = birthday ? years+"Y"+remainingMonths+"M" : "設定生日";
+ control.setAttribute("aria-label",birthday ? ageLabel+"，開啟成長階段與生日設定" : "設定生日");
+ $("age-stage").textContent = birthday ? ageLabel+"版 · "+stageNames[stage]+" · "+factor.toFixed(2)+"×" : "成長階段";
+ $("age-tip").textContent = !birthday ? "設定生日後，會依年齡調整菜單與份量。" :
+  months < 12 ? "菜單的最低適用階段為滿 1 歲。" : stageTip[stage];
+ $("birthday-edit").textContent = birthday ? "更改生日" : "設定生日";
  $("birthday-clear").hidden = !birthday;
 }
-function showBirthdayForm(open,restoreFocus=true) {
+function showBirthdayForm(open) {
  $("birthday-form").hidden = !open;
- $("birthday-toggle").setAttribute("aria-expanded",String(open));
+ $("birthday-edit").setAttribute("aria-expanded",String(open));
  if (open) {
   birthdayInput.value = state.birthday;
   birthdayInput.setCustomValidity("");
   birthdayInput.focus();
- } else if (restoreFocus) {
-  $("birthday-toggle").focus();
+ }
+}
+function showAgePanel(open,restoreFocus=true) {
+ $("age-panel").hidden = !open;
+ $("birthday-toggle").setAttribute("aria-expanded",String(open));
+ if (open && !state.birthday) showBirthdayForm(true);
+ if (!open) {
+  showBirthdayForm(false);
+  if (restoreFocus) $("birthday-toggle").focus();
  }
 }
 function updateBirthday(value) {
@@ -277,9 +296,10 @@ function updateBirthday(value) {
  renderAge();
  assign();
  refresh();
- showBirthdayForm(false);
+ showAgePanel(false);
 }
-$("birthday-toggle").addEventListener("click",() => showBirthdayForm($("birthday-form").hidden));
+$("birthday-toggle").addEventListener("click",() => showAgePanel($("age-panel").hidden));
+$("birthday-edit").addEventListener("click",() => showBirthdayForm($("birthday-form").hidden));
 birthdayInput.addEventListener("input",() => birthdayInput.setCustomValidity(""));
 $("birthday-form").addEventListener("submit",event => {
  event.preventDefault();
@@ -1048,7 +1068,7 @@ for (const control of document.querySelectorAll("[data-tab]")) {
    if (active) tab.setAttribute("aria-current","page");
    else tab.removeAttribute("aria-current");
   }
-  if (!$("birthday-form").hidden) showBirthdayForm(false,false);
+  if (!$("age-panel").hidden) showAgePanel(false,false);
   announce("");
   window.scrollTo(0,0);
  });
