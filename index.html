@@ -311,19 +311,53 @@ function save() {
 const round = value => Math.round((value+Number.EPSILON)*100)/100;
 const format = value => value.toLocaleString("zh-TW",{maximumFractionDigits:2});
 const qty = (amount,item) => format(amount)+" "+item.unit;
+const fractionPattern = /^(\d+)\s*[/⁄]\s*(\d+)$/;
+function stockNumber(item) {
+ if (item.amount === null) return "";
+ return item.amount < 1 && item.amountText ? item.amountText : String(item.amount);
+}
+function stockQty(item) {
+ return (item.amount < 1 ? stockNumber(item) : format(item.amount))+" "+item.unit;
+}
+function fractionParts(value,amount) {
+ const fraction = value?.normalize("NFKC").match(fractionPattern);
+ if (fraction) return fraction.slice(1).map(Number);
+ const [whole,decimals=""] = String(amount).split(".");
+ const base = 10**decimals.length;
+ return [Number(whole+decimals),base];
+}
+function combinedAmountText(previous,item,delta,amount) {
+ if (delta === null) return previous?.amountText ?? "";
+ if (amount >= 1) return "";
+ if (!previous?.amount) return item.amountText ?? "";
+ const anyFraction = [previous.amountText,item.amountText].some(value =>
+  value && fractionPattern.test(value.normalize("NFKC")));
+ if (!anyFraction) return "";
+ const [a,b] = fractionParts(previous.amountText,previous.amount);
+ const [c,d] = fractionParts(item.amountText,delta);
+ const top = a*d+c*b;
+ const bottom = b*d;
+ if (!Number.isSafeInteger(top) || !Number.isSafeInteger(bottom) || bottom <= 0) return "";
+ let x = top, y = bottom;
+ while (y) [x,y] = [y,x%y];
+ const fraction = top/x+"/"+bottom/x;
+ return fraction.length <= 18 ? fraction : "";
+}
 const stockEntry = item => state.stock.find(row => itemKey(row) === itemKey(item));
 const stockAmount = item => stockEntry(item)?.amount ?? 0;
 function changeStock(item,delta) {
  const key = itemKey(item);
  const index = state.stock.findIndex(row => itemKey(row) === key);
- const previous = state.stock[index]?.amount ?? null;
- const amount = delta === null ? previous : round((previous ?? 0)+delta);
+ const previous = state.stock[index];
+ const amount = delta === null ? (previous?.amount ?? null) :
+  previous?.amount ? Number((previous.amount+delta).toPrecision(14)) : delta;
+ const amountText = combinedAmountText(previous,item,delta,amount);
  if (amount !== null && amount <= 0) {
   if (index >= 0) state.stock.splice(index,1);
  } else if (index >= 0) {
-  state.stock[index] = {...state.stock[index],...item,amount};
+  state.stock[index] = {...previous,...item,amount,amountText};
  } else {
-  state.stock.push({...item,amount});
+  state.stock.push({...item,amount,amountText});
  }
 }
 function schedule() {
@@ -469,14 +503,18 @@ function button(label,action,cls,description) {
  return element;
 }
 function announce(message) { $("status").textContent = message; }
+function firstQuickQuantity(key) {
+ const first = state.quickFirst[key];
+ return first && typeof first === "object" ? first : {amount:first,amountText:""};
+}
 function quickQuantity(item) {
- if (item.name === "雞蛋") return {amount:10,quantityInList:true};
+ if (item.name === "雞蛋") return {amount:10,amountText:"",quantityInList:true};
  const key = itemKey(item);
  if (hasQuickFirst(key)) {
-  const amount = state.quickFirst[key];
-  return {amount,quantityInList:Number.isFinite(amount)};
+  const first = firstQuickQuantity(key);
+  return {...first,quantityInList:Number.isFinite(first.amount)};
  }
- return {amount:item.amount,quantityInList:false};
+ return {amount:item.amount,amountText:"",quantityInList:false};
 }
 function renderQuick() {
  $("quick").replaceChildren();
@@ -487,16 +525,17 @@ function renderQuick() {
   for (const [index,item] of state.quick.entries()) {
    if (item.source !== source) continue;
    const hasStock = Boolean(stockEntry(item));
-   const {amount,quantityInList} = quickQuantity(item);
+   const {amount,amountText,quantityInList} = quickQuantity(item);
    // 全聯玉米粒的快選使用目前的冷藏設定，舊的快選記錄仍保留原本用量。
    const storage = item.source === ingredients.corn.source && item.name === ingredients.corn.name
     ? ingredients.corn.storage
     : item.storage;
-   const quantityLabel = quantityInList ? " · "+qty(amount,item) : "";
-   const quickLabel = "加入 "+item.name+(quantityInList ? " "+qty(amount,item) : "");
+   const formattedQuantity = quantityInList ? stockQty({...item,amount,amountText}) : "";
+   const quantityLabel = quantityInList ? " · "+formattedQuantity : "";
+   const quickLabel = "加入 "+item.name+(quantityInList ? " "+formattedQuantity : "");
    const chip = node("div","","chip"+(hasStock ? " on" : ""));
    chip.append(button((hasStock ? "✓ " : "+ ")+item.name+quantityLabel,() => {
-    changeStock({...item,storage,quantityInList},amount);
+    changeStock({...item,storage,quantityInList,amountText},amount);
     refresh();
     focusMatching($("quick"),quickLabel,source);
     announce("已加入 "+item.name);
@@ -563,10 +602,10 @@ function stockLine(item) {
   row.append(stockQuantityEditor(item,editLabel));
  } else {
   if ((item.name === "雞蛋" || item.quantityInList) && item.amount !== null) {
-   row.append(node("span",qty(item.amount,item),"stock-amount"));
+   row.append(node("span",stockQty(item),"stock-amount"));
   }
   row.append(button("＋",() => {
-   stockEdit = {key,value:item.amount === null ? "" : String(item.amount),original:item.amount};
+   stockEdit = {key,value:stockNumber(item),original:item.amount,originalText:item.amountText ?? ""};
    $("stock-notice").textContent = "";
    renderStock();
    $("edit-stock-quantity").focus();
@@ -589,7 +628,7 @@ function stockQuantityEditor(item,editLabel) {
  const input = node("input");
  input.id = "edit-stock-quantity";
  input.value = draft.value;
- input.inputMode = item.category === "蔬菜" && item.name !== "雞蛋" ? "text" : "decimal";
+ input.inputMode = allowsFraction(item) ? "text" : "decimal";
  input.maxLength = 18;
  input.placeholder = item.unit;
  input.setAttribute("aria-label",editLabel);
@@ -612,10 +651,10 @@ function stockQuantityEditor(item,editLabel) {
  editor.append(input,submit,button("−",close,"stock-icon","收起 "+item.name+" 的數量"));
  editor.addEventListener("submit",event => {
   event.preventDefault();
-  const amount = readAmount(input,item);
-  if (amount === undefined) return;
+  const quantity = readAmount(input,item);
+  if (quantity === undefined) return;
   const latest = stockEntry(item);
-  if (latest) latest.amount = amount;
+  if (latest) Object.assign(latest,quantity);
   close();
   refresh();
   focusMatching($("stock"),editLabel);
@@ -855,32 +894,36 @@ function showAddQuantity(show) {
  if (show) amountField.focus();
 }
 $("add-qty-toggle").addEventListener("click",() => showAddQuantity(amountField.disabled));
+function allowsFraction(item) {
+ return item.name !== "雞蛋" && (item.category === "蔬菜" || item.unit !== "顆");
+}
 function updateAmountInput() {
- const vegetable = categoryField.value === "蔬菜";
- amountField.inputMode = vegetable ? "text" : "decimal";
- amountField.placeholder = vegetable ? "例 1/4" : "可留白";
+ const item = {name:fields.namedItem("name").value.trim(),category:categoryField.value,unit:fields.namedItem("unit").value};
+ const fractional = allowsFraction(item);
+ amountField.inputMode = fractional ? "text" : "decimal";
+ amountField.placeholder = fractional ? "例 1/4" : "可留白";
  amountField.setCustomValidity("");
 }
-function parseAmount(value,vegetable) {
+function parseAmount(value,fractional) {
  const input = value.normalize("NFKC").trim();
- const fraction = vegetable && /^(\d+)\s*[/⁄]\s*(\d+)$/.exec(input);
+ const fraction = fractional && fractionPattern.exec(input);
  if (fraction) return Number(fraction[1])/Number(fraction[2]);
- return /^(?:\d+(?:[.,]\d{1,2})?|[.,]\d{1,2})$/.test(input)
+ return /^(?:\d+(?:[.,]\d{1,6})?|[.,]\d{1,6})$/.test(input)
   ? Number(input.replace(",","."))
   : NaN;
 }
 function readAmount(input,item) {
- if (!input.value.trim()) return null;
- const vegetable = item.category === "蔬菜" && item.name !== "雞蛋";
- const parsed = parseAmount(input.value,vegetable);
- const amount = round(parsed);
+ const text = input.value.trim();
+ if (!text) return {amount:null,amountText:""};
+ const fractional = allowsFraction(item);
+ const amount = parseAmount(text,fractional);
  let message = "";
- if (!Number.isFinite(parsed) || amount < 0.01 || parsed > 1000000) {
-  message = vegetable ? "請輸入有效數量，例如 1/2、1/4 或 0.5。" : "請輸入 0.01 至 1,000,000 的有效數量。";
- } else if (!vegetable && item.unit === "顆" && !Number.isInteger(parsed)) {
+ if (!Number.isFinite(amount) || amount < 0.01 || amount > 1000000) {
+  message = fractional ? "請輸入有效數量，例如 1/2、1/4 或 0.5。" : "請輸入 0.01 至 1,000,000 的有效數量。";
+ } else if (!fractional && item.unit === "顆" && !Number.isInteger(amount)) {
   message = "請輸入整數顆。";
  }
- if (!message) return amount;
+ if (!message) return {amount,amountText:amount < 1 ? text : ""};
  input.setCustomValidity(message);
  input.reportValidity();
 }
@@ -911,15 +954,16 @@ form.addEventListener("submit",event => {
  const category = categoryField.value;
  const unit = name === "雞蛋" ? "顆" : fields.namedItem("unit").value;
  const item = {name,unit,category,source:selectedSource,storage:selectedStorage};
- const amount = amountField.disabled ? null : readAmount(amountField,item);
- if (amount === undefined) return;
+ const quantity = amountField.disabled ? {amount:null,amountText:""} : readAmount(amountField,item);
+ if (quantity === undefined) return;
+ const {amount,amountText} = quantity;
  const key = itemKey(item);
- const firstAmount = hasQuickFirst(key) ? state.quickFirst[key] : amount;
- const quantityInList = Number.isFinite(firstAmount);
- changeStock({...item,quantityInList},amount);
- if (!hasQuickFirst(key)) state.quickFirst[key] = firstAmount;
+ const first = hasQuickFirst(key) ? firstQuickQuantity(key) : quantity;
+ const quantityInList = Number.isFinite(first.amount);
+ changeStock({...item,quantityInList,amountText},amount);
+ if (!hasQuickFirst(key)) state.quickFirst[key] = first;
  if (Object.prototype.hasOwnProperty.call(stores,selectedSource)) {
-  const quick = {...item,amount:name === "雞蛋" ? 10 : state.quickFirst[key]};
+  const quick = {...item,amount:name === "雞蛋" ? 10 : first.amount};
   const index = state.quick.findIndex(row => row.source === selectedSource && itemKey(row) === itemKey(item));
   if (index < 0) state.quick.push(quick);
   else state.quick[index] = quick;
@@ -934,7 +978,7 @@ form.addEventListener("submit",event => {
  announce("已新增 "+name);
 });
 fields.namedItem("amount").addEventListener("input",event => event.target.setCustomValidity(""));
-fields.namedItem("unit").addEventListener("change",() => fields.namedItem("amount").setCustomValidity(""));
+fields.namedItem("unit").addEventListener("change",updateAmountInput);
 fields.namedItem("name").addEventListener("input",() => fields.namedItem("amount").setCustomValidity(""));
 $("restore").addEventListener("click",() => {
  state.quick = defaults();
@@ -942,8 +986,8 @@ $("restore").addEventListener("click",() => {
  announce("已恢復預設快選品項。");
 });
 $("export-stock").addEventListener("click",() => {
- const stock = state.stock.map(({name,unit,category,source,storage,amount,showQuantity,quantityInList}) =>
-  ({name,unit,category,source,storage,amount,showQuantity,quantityInList}));
+ const stock = state.stock.map(({name,unit,category,source,storage,amount,amountText,showQuantity,quantityInList}) =>
+  ({name,unit,category,source,storage,amount,amountText,showQuantity,quantityInList}));
  const backup = JSON.stringify({kind:"agu-stock-v1",stock});
  const url = URL.createObjectURL(new Blob([backup],{type:"application/json"}));
  const link = node("a");
