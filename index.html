@@ -53,7 +53,7 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 <section class="card"><div class="section-head"><h2>家庭冰箱</h2><a href="https://agu-family-kitchen.chummy-shark-7936.chatgpt.site/">開啟家庭版</a></div>
 <button id="export-stock" type="button">匯出庫存</button>
 </section>
-<section class="card"><div class="section-head"><h2 id="quick-title" tabindex="-1">一鍵快選</h2></div><div id="quick"></div></section>
+<section class="card"><div class="section-head"><h2 id="quick-title" tabindex="-1">快速選取</h2></div><div id="quick"></div></section>
 <section class="card"><h2>手動新增食材</h2>
 <form id="add">
 <div class="fields">
@@ -111,7 +111,7 @@ const categories = ["蛋白質","蔬菜","主食與高湯"];
 const stockGroups = [["主食與高湯","碳水化合物"],["蛋白質","蛋白質"],["蔬菜","維生素及礦物質"]];
 const styles = {oven:"水波爐 NN-BS603",masa:"MASA料理",lin:"林姓主婦",kids:"適齡幼兒餐"};
 const ingredients = {};
-// 每筆依序為名稱、分類、店家、保存方式、單位及快選增加量。
+// 每筆依序為名稱、分類、店家、保存方式、單位及快速選取增加量。
 const catalog = {
  egg:["雞蛋",0,"全聯","冷藏","顆",10], firm:["板豆腐",0,"全聯","冷藏","克",300],
  soft:["嫩豆腐",0,"全聯","冷藏","克",300], corn:["玉米粒",1,"全聯","冷藏","克",300],
@@ -243,7 +243,7 @@ if (!Array.isArray(state.avoid)) state.avoid = [];
 const hasQuickFirst = key => Object.prototype.hasOwnProperty.call(state.quickFirst,key);
 if (!state.quickFirst || typeof state.quickFirst !== "object" || Array.isArray(state.quickFirst)) {
  state.quickFirst = {};
- // 舊版只存了最後一次快選設定，以現有自訂快選數量作為遷移基準。
+ // 舊版只存了最後一次快速選取設定，以現有自訂快速選取數量作為遷移基準。
  const presets = defaults();
  for (const item of state.quick) {
   const preset = presets.find(row => row.source === item.source && itemKey(row) === itemKey(item));
@@ -541,7 +541,7 @@ function renderQuick() {
    if (item.source !== source) continue;
    const hasStock = Boolean(stockEntry(item));
    const {amount,amountText,quantityInList} = quickQuantity(item);
-   // 全聯玉米粒的快選使用目前的冷藏設定，舊的快選記錄仍保留原本用量。
+   // 全聯玉米粒的快速選取使用目前的冷藏設定，舊的快速選取記錄仍保留原本用量。
    const storage = item.source === ingredients.corn.source && item.name === ingredients.corn.name
     ? ingredients.corn.storage
     : item.storage;
@@ -558,12 +558,12 @@ function renderQuick() {
     state.quick.splice(index,1);
     refresh();
     $("quick-title").focus();
-    announce("已移除快選 "+item.name);
-   },"chip-remove","移除快選 "+item.name));
+    announce("已從快速選取移除 "+item.name);
+   },"chip-remove","從快速選取移除 "+item.name));
    chip.firstChild.dataset.source = source;
    chips.append(chip);
   }
-  if (!chips.children.length) chips.append(node("p","可從下方新增這間店的快選品項。","muted"));
+  if (!chips.children.length) chips.append(node("p","可從下方新增這間店的快速選取品項。","muted"));
   $("quick").append(section);
  }
 }
@@ -582,7 +582,7 @@ function renderStock() {
  container.replaceChildren();
  $("clear").disabled = !state.stock.length;
  if (!state.stock.length) {
-  container.append(node("p","冰箱庫存是空的。可使用快選、新增食材或載入範例。","muted"));
+  container.append(node("p","冰箱庫存是空的。可使用快速選取、新增食材或載入範例。","muted"));
   return;
  }
  for (const [category,label] of stockGroups) {
