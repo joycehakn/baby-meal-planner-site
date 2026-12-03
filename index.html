@@ -53,7 +53,7 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 <section class="card"><div class="section-head"><h2>家庭冰箱</h2><a href="https://agu-family-kitchen.chummy-shark-7936.chatgpt.site/">開啟家庭版</a></div>
 <button id="export-stock" type="button">匯出庫存</button>
 </section>
-<section class="card"><div class="section-head"><h2>一鍵快選</h2><button id="restore">恢復預設項目</button></div><div id="quick"></div></section>
+<section class="card"><div class="section-head"><h2 id="quick-title" tabindex="-1">一鍵快選</h2></div><div id="quick"></div></section>
 <section class="card"><h2>手動新增食材</h2>
 <form id="add">
 <div class="fields">
@@ -557,7 +557,7 @@ function renderQuick() {
    },"",quickLabel),button("×",() => {
     state.quick.splice(index,1);
     refresh();
-    $("restore").focus();
+    $("quick-title").focus();
     announce("已移除快選 "+item.name);
    },"chip-remove","移除快選 "+item.name));
    chip.firstChild.dataset.source = source;
@@ -995,11 +995,6 @@ form.addEventListener("submit",event => {
 fields.namedItem("amount").addEventListener("input",event => event.target.setCustomValidity(""));
 fields.namedItem("unit").addEventListener("change",updateAmountInput);
 fields.namedItem("name").addEventListener("input",() => fields.namedItem("amount").setCustomValidity(""));
-$("restore").addEventListener("click",() => {
- state.quick = defaults();
- refresh();
- announce("已恢復預設快選品項。");
-});
 $("export-stock").addEventListener("click",() => {
  const stock = state.stock.map(({name,unit,category,source,storage,amount,amountText,showQuantity,quantityInList}) =>
   ({name,unit,category,source,storage,amount,amountText,showQuantity,quantityInList}));
