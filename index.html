@@ -248,12 +248,6 @@ if (!state.quickFirst || typeof state.quickFirst !== "object" || Array.isArray(s
   }
  }
 }
-// 更新已存的舊版快選預設，保留使用者自己設定的品項與現有庫存。
-const cornPreset = ingredients.corn;
-const savedCorn = state.quick.find(item => item.source === cornPreset.source &&
- itemKey(item) === itemKey(cornPreset) && item.category === cornPreset.category &&
- item.amount === cornPreset.amount && item.storage === "冷凍");
-if (savedCorn && !hasQuickFirst(itemKey(savedCorn))) savedCorn.storage = cornPreset.storage;
 const birthdayInput = $("birthday");
 birthdayInput.min = "1900-01-01";
 birthdayInput.max = dayKey(now);
@@ -494,11 +488,15 @@ function renderQuick() {
    if (item.source !== source) continue;
    const hasStock = Boolean(stockEntry(item));
    const {amount,quantityInList} = quickQuantity(item);
+   // 全聯玉米粒的快選使用目前的冷藏設定，舊的快選記錄仍保留原本用量。
+   const storage = item.source === ingredients.corn.source && item.name === ingredients.corn.name
+    ? ingredients.corn.storage
+    : item.storage;
    const quantityLabel = quantityInList ? " · "+qty(amount,item) : "";
    const quickLabel = "加入 "+item.name+(quantityInList ? " "+qty(amount,item) : "");
    const chip = node("div","","chip"+(hasStock ? " on" : ""));
    chip.append(button((hasStock ? "✓ " : "+ ")+item.name+quantityLabel,() => {
-    changeStock({...item,quantityInList},amount);
+    changeStock({...item,storage,quantityInList},amount);
     refresh();
     focusMatching($("quick"),quickLabel,source);
     announce("已加入 "+item.name);
