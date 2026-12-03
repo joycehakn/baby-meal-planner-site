@@ -36,6 +36,10 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 </aside>
 <p id="storage" class="muted" hidden>瀏覽器目前無法儲存資料，本次操作會暫存在記憶體。</p>
 <div id="inventory">
+<section class="card"><div class="section-head"><h2>家庭冰箱</h2><a href="https://agu-family-kitchen.chummy-shark-7936.chatgpt.site/">開啟家庭版</a></div>
+<p class="muted">要帶入這個瀏覽器的庫存，先匯出檔案，再到家庭版匯入。</p>
+<button id="export-stock" type="button">匯出庫存</button>
+</section>
 <section class="card"><div class="section-head"><h2>一鍵快選</h2><button id="restore">恢復預設項目</button></div><div id="quick"></div></section>
 <section class="card"><h2>手動新增食材</h2>
 <form id="add">
@@ -835,6 +839,19 @@ $("restore").addEventListener("click",() => {
  state.quick = defaults();
  refresh();
  announce("已恢復預設快選品項。");
+});
+$("export-stock").addEventListener("click",() => {
+ const stock = state.stock.map(({name,unit,category,source,storage,amount,showQuantity}) =>
+  ({name,unit,category,source,storage,amount,showQuantity}));
+ const backup = JSON.stringify({kind:"agu-stock-v1",stock});
+ const url = URL.createObjectURL(new Blob([backup],{type:"application/json"}));
+ const link = node("a");
+ link.href = url;
+ link.download = "agu-fridge.json";
+ document.body.append(link);
+ link.click();
+ link.remove();
+ window.setTimeout(() => URL.revokeObjectURL(url),30000);
 });
 $("sample").addEventListener("click",() => {
  for (const id of ["egg","udon","pasta","firm","pumpkin","mushroom","spinach","mince","broth","rice"]) {
