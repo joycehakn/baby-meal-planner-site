@@ -16,8 +16,14 @@ nav{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px so
 main{padding:1rem 0 3rem}.banner,.card{border-radius:18px;border:1px solid var(--line);padding:1rem;margin-bottom:1rem}.banner{background:var(--pale);border-color:#d6e4d5}.card{background:#fff;box-shadow:0 3px 12px #44352208}.section-head,.row,.actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.section-head,.row{justify-content:space-between}.section-head,.store,.meal{margin-bottom:.65rem}.store + .store,.meal + .meal{border-top:1px solid var(--line);padding-top:.75rem}.store:last-child,.meal:last-child{margin-bottom:0}.chips{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem}.chip{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:100%}.chip button{border:0;border-radius:0;background:transparent}.chip button + button{border-left:1px solid var(--line);width:44px}.chip.on{background:var(--pale);border-color:#c6dbc7}.badge{display:inline-block;background:var(--pale);border-radius:999px;padding:.2rem .65rem;font-weight:650;font-size:.875rem}.badge.warn{background:#f7eddb;color:#694d21}
 fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;margin-bottom:.25rem}label{display:grid;gap:.25rem}input,select{width:100%;min-width:0}.fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem}.fields label:first-child{grid-column:1/-1}.fields select{padding-inline:.35rem}.full{width:100%;margin-top:.35rem}.meal-title{margin:.35rem 0}.detail{background:var(--paper);border-radius:12px;padding:.65rem .85rem;margin:.45rem 0}.detail ol,.detail ul{margin:.2rem 0;padding-left:1.35rem}.check{display:flex;align-items:center;gap:.7rem;min-height:48px;border-bottom:1px solid var(--line);padding:.3rem 0}.check input{appearance:auto;accent-color:var(--green);min-height:0;width:22px;height:22px;flex:none}.check span:last-child{margin-left:auto;white-space:nowrap}.status{min-height:1.5em;margin:.25rem 0;color:var(--muted)}.avoid-list{list-style:none;padding:0;margin:.65rem 0 0}.avoid-list li{border-top:1px solid var(--line);padding:.5rem 0;overflow-wrap:anywhere}.avoid-list small{display:block}#avoid-status:not(:empty){margin-top:.5rem}[hidden]{display:none!important}
 #add .fields{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.add-quantity{margin-top:.65rem}.add-quantity label{max-width:14rem;margin-top:.35rem}
-.stock-category+.stock-category{border-top:1px solid var(--line);margin-top:.9rem;padding-top:.9rem}.stock-category h3{margin-bottom:.3rem}.storage-group+.storage-group{margin-top:.3rem}.storage-group h4{margin:0;padding:.25rem .45rem;border-radius:6px;background:var(--paper);font-size:.875rem;color:var(--muted)}.storage-empty{margin:0;padding:.25rem .45rem}
-.stock-line{display:flex;align-items:center;gap:.3rem;min-height:48px;padding:.15rem 0;white-space:nowrap}.stock-line+.stock-line{border-top:1px solid var(--line)}.stock-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.stock-icon{width:44px;flex:none;padding:0;font-size:1.16rem;color:var(--muted)}.stock-editor{display:flex;align-items:center;gap:.25rem;flex:none}.stock-editor input{width:4.4rem;padding:.35rem}.stock-editor button{padding:0;width:44px;flex:none}.stock-finish,.chip-remove{font-size:1.15rem;color:var(--muted)}#stock-notice:empty{display:none}
+.stock-category+.stock-category{border-top:1px solid var(--line);margin-top:.9rem;padding-top:.9rem}.stock-category h3{margin-bottom:.3rem}
+.stock-line{display:flex;align-items:center;gap:.3rem;min-height:48px;padding:.15rem 0;white-space:nowrap}.stock-line+.stock-line{border-top:1px solid var(--line)}
+.storage-marker{width:6px;height:27px;flex:0 0 6px;border-radius:2px;margin-inline-end:.25rem;background:transparent}
+.storage-marker.chilled{background:#82b9dc}.storage-marker.frozen{background:#234e86}
+.storage-legend{display:flex;gap:1rem;margin:.1rem 0 .75rem;color:var(--muted);font-size:.875rem}
+.storage-legend span{display:inline-flex;align-items:center;gap:.2rem}.storage-legend .storage-marker{height:15px}
+.stock-amount{flex:none;color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums}
+#current-stock{scroll-margin-top:4.5rem}.stock-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.stock-icon{width:44px;flex:none;padding:0;font-size:1.16rem;color:var(--muted)}.stock-editor{display:flex;align-items:center;gap:.25rem;flex:none}.stock-editor input{width:4.4rem;padding:.35rem}.stock-editor button{padding:0;width:44px;flex:none}.stock-finish,.chip-remove{font-size:1.15rem;color:var(--muted)}#stock-notice:empty{display:none}
 </style>
 </head>
 <body>
@@ -59,7 +65,10 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 </div>
 <button class="primary full" type="submit">＋ 新增至冰箱</button>
 </form></section>
-<section class="card"><div class="section-head"><h2>現有庫存</h2><div class="actions"><button id="sample">載入範例</button><button id="clear">清空</button></div></div><p id="stock-notice" class="muted" role="status"></p><div id="stock"></div></section>
+<section class="card" id="current-stock"><div class="section-head"><h2>現有庫存</h2><div class="actions"><button id="sample">載入範例</button><button id="clear">清空</button></div></div><div class="storage-legend" aria-label="保存方式圖例">
+<span><i class="storage-marker chilled" aria-hidden="true"></i>冷藏</span>
+<span><i class="storage-marker frozen" aria-hidden="true"></i>冷凍</span>
+</div><p id="stock-notice" class="muted" role="status"></p><div id="stock"></div></section>
 </div>
 <div id="planner" hidden>
 <section class="card"><div class="section-head"><h2>三天菜單</h2><button class="primary" id="reroll">✨ 重新排餐</button></div>
@@ -217,7 +226,7 @@ function parseDay(value,max="9999-12-29") {
  return year >= 1900 && value <= max && dayKey(date) === value ? date : null;
 }
 const storageKey = "agu-kitchen-v1";
-const initial = {birthday:"",stock:[],quick:defaults(),start:dayKey(now),style:"all",plan:{},away:{},checked:{},avoid:[]};
+const initial = {birthday:"",stock:[],quick:defaults(),quickFirst:null,start:dayKey(now),style:"all",plan:{},away:{},checked:{},avoid:[]};
 let state = initial;
 try {
  const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -227,6 +236,18 @@ try {
 }
 if (!parseDay(state.start)) state.start = initial.start;
 if (!Array.isArray(state.avoid)) state.avoid = [];
+const hasQuickFirst = key => Object.prototype.hasOwnProperty.call(state.quickFirst,key);
+if (!state.quickFirst || typeof state.quickFirst !== "object" || Array.isArray(state.quickFirst)) {
+ state.quickFirst = {};
+ // 舊版只存了最後一次快選設定，以現有自訂快選數量作為遷移基準。
+ const presets = defaults();
+ for (const item of state.quick) {
+  const preset = presets.find(row => row.source === item.source && itemKey(row) === itemKey(item));
+  if ((!preset || preset.amount !== item.amount) && !hasQuickFirst(itemKey(item))) {
+   state.quickFirst[itemKey(item)] = item.amount;
+  }
+ }
+}
 const birthdayInput = $("birthday");
 birthdayInput.min = "1900-01-01";
 birthdayInput.max = dayKey(now);
@@ -448,6 +469,15 @@ function button(label,action,cls,description) {
  return element;
 }
 function announce(message) { $("status").textContent = message; }
+function quickQuantity(item) {
+ if (item.name === "雞蛋") return {amount:10,quantityInList:true};
+ const key = itemKey(item);
+ if (hasQuickFirst(key)) {
+  const amount = state.quickFirst[key];
+  return {amount,quantityInList:Number.isFinite(amount)};
+ }
+ return {amount:item.amount,quantityInList:false};
+}
 function renderQuick() {
  $("quick").replaceChildren();
  for (const [source,title] of Object.entries(stores)) {
@@ -457,10 +487,12 @@ function renderQuick() {
   for (const [index,item] of state.quick.entries()) {
    if (item.source !== source) continue;
    const hasStock = Boolean(stockEntry(item));
-   const quickLabel = "加入 "+item.name;
+   const {amount,quantityInList} = quickQuantity(item);
+   const quantityLabel = quantityInList ? " · "+qty(amount,item) : "";
+   const quickLabel = "加入 "+item.name+(quantityInList ? " "+qty(amount,item) : "");
    const chip = node("div","","chip"+(hasStock ? " on" : ""));
-   chip.append(button((hasStock ? "✓ " : "+ ")+item.name,() => {
-    changeStock(item,item.amount);
+   chip.append(button((hasStock ? "✓ " : "+ ")+item.name+quantityLabel,() => {
+    changeStock({...item,quantityInList},amount);
     refresh();
     focusMatching($("quick"),quickLabel,source);
     announce("已加入 "+item.name);
@@ -500,15 +532,8 @@ function renderStock() {
   if (!items.length) continue;
   const section = node("section","","stock-category");
   section.append(node("h3",label));
-  const locations = ["冷藏","冷凍"];
-  if (items.some(item => item.storage === "常溫")) locations.push("常溫");
-  for (const location of locations) {
-   const group = node("div","","storage-group");
-   group.append(node("h4",location));
-   const rows = items.filter(item => item.storage === location);
-   if (rows.length) group.append(...rows.map(stockLine));
-   else group.append(node("p","—","muted storage-empty"));
-   section.append(group);
+  for (const location of ["冷藏","冷凍","常溫"]) {
+   section.append(...items.filter(item => item.storage === location).map(stockLine));
   }
   container.append(section);
  }
@@ -525,10 +550,17 @@ function stockLine(item) {
  const row = node("div","","stock-line");
  const name = node("strong",item.name,"stock-name");
  name.title = item.name;
- row.append(name);
+ const marker = node("span","","storage-marker"+({冷藏:" chilled",冷凍:" frozen"}[item.storage] ?? ""));
+ marker.title = item.storage;
+ marker.setAttribute("role","img");
+ marker.setAttribute("aria-label",item.storage);
+ row.append(marker,name);
  if (stockEdit?.key === key) {
   row.append(stockQuantityEditor(item,editLabel));
  } else {
+  if ((item.name === "雞蛋" || item.quantityInList) && item.amount !== null) {
+   row.append(node("span",qty(item.amount,item),"stock-amount"));
+  }
   row.append(button("＋",() => {
    stockEdit = {key,value:item.amount === null ? "" : String(item.amount),original:item.amount};
    $("stock-notice").textContent = "";
@@ -877,9 +909,13 @@ form.addEventListener("submit",event => {
  const item = {name,unit,category,source:selectedSource,storage:selectedStorage};
  const amount = amountField.disabled ? null : readAmount(amountField,item);
  if (amount === undefined) return;
- changeStock(item,amount);
+ const key = itemKey(item);
+ const firstAmount = hasQuickFirst(key) ? state.quickFirst[key] : amount;
+ const quantityInList = Number.isFinite(firstAmount);
+ changeStock({...item,quantityInList},amount);
+ if (!hasQuickFirst(key)) state.quickFirst[key] = firstAmount;
  if (Object.prototype.hasOwnProperty.call(stores,selectedSource)) {
-  const quick = {...item,amount:name === "雞蛋" && amount !== null ? 10 : amount};
+  const quick = {...item,amount:name === "雞蛋" ? 10 : state.quickFirst[key]};
   const index = state.quick.findIndex(row => row.source === selectedSource && itemKey(row) === itemKey(item));
   if (index < 0) state.quick.push(quick);
   else state.quick[index] = quick;
@@ -902,8 +938,8 @@ $("restore").addEventListener("click",() => {
  announce("已恢復預設快選品項。");
 });
 $("export-stock").addEventListener("click",() => {
- const stock = state.stock.map(({name,unit,category,source,storage,amount,showQuantity}) =>
-  ({name,unit,category,source,storage,amount,showQuantity}));
+ const stock = state.stock.map(({name,unit,category,source,storage,amount,showQuantity,quantityInList}) =>
+  ({name,unit,category,source,storage,amount,showQuantity,quantityInList}));
  const backup = JSON.stringify({kind:"agu-stock-v1",stock});
  const url = URL.createObjectURL(new Blob([backup],{type:"application/json"}));
  const link = node("a");
