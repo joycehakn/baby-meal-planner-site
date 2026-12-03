@@ -110,7 +110,7 @@ const ingredients = {};
 // 每筆依序為名稱、分類、店家、保存方式、單位及快選增加量。
 const catalog = {
  egg:["雞蛋",0,"全聯","冷藏","顆",10], firm:["板豆腐",0,"全聯","冷藏","克",300],
- soft:["嫩豆腐",0,"全聯","冷藏","克",300], corn:["玉米粒",1,"全聯","冷凍","克",300],
+ soft:["嫩豆腐",0,"全聯","冷藏","克",300], corn:["玉米粒",1,"全聯","冷藏","克",300],
  pumpkin:["削皮南瓜塊",1,"全聯","冷藏","克",300], radish:["白蘿蔔",1,"全聯","冷藏","克",400],
  mushroom:["鴻喜菇",1,"全聯","冷藏","克",150], babycorn:["玉米筍",1,"全聯","冷藏","克",100],
  carrot:["紅蘿蔔",1,"全聯","冷藏","克",200], udon:["冷凍烏龍麵",2,"全聯","冷凍","克",200],
@@ -248,6 +248,12 @@ if (!state.quickFirst || typeof state.quickFirst !== "object" || Array.isArray(s
   }
  }
 }
+// 更新已存的舊版快選預設，保留使用者自己設定的品項與現有庫存。
+const cornPreset = ingredients.corn;
+const savedCorn = state.quick.find(item => item.source === cornPreset.source &&
+ itemKey(item) === itemKey(cornPreset) && item.category === cornPreset.category &&
+ item.amount === cornPreset.amount && item.storage === "冷凍");
+if (savedCorn && !hasQuickFirst(itemKey(savedCorn))) savedCorn.storage = cornPreset.storage;
 const birthdayInput = $("birthday");
 birthdayInput.min = "1900-01-01";
 birthdayInput.max = dayKey(now);
