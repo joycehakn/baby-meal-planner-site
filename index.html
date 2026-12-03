@@ -26,6 +26,7 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 #current-stock{scroll-margin-top:4.5rem}.stock-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.stock-icon{width:44px;flex:none;padding:0;font-size:1.16rem;color:var(--muted)}.stock-editor{display:flex;align-items:center;gap:.25rem;flex:none}.stock-editor input{width:4.4rem;padding:.35rem}.stock-editor button{padding:0;width:44px;flex:none}.stock-finish,.chip-remove{font-size:1.15rem;color:var(--muted)}#stock-notice:empty{display:none}
 .header-age-row{display:flex;justify-content:flex-end;margin-top:.35rem}.age-panel{margin:.55rem 0 0}.age-toggle{min-height:44px;padding:.25rem .65rem;border-radius:999px;border-color:#c7d7bf;background:#f7faf4;color:#30492b;font-size:.875rem;font-weight:700;white-space:nowrap}.birthday-settings{margin-top:.7rem;padding:.75rem;border-radius:12px;border:1px solid var(--line);background:#fff}.birthday-settings p{margin:.4rem 0}
 @media(max-width:360px){.brand{gap:.45rem}.brand .mark{width:38px;height:38px;border-radius:12px}.brand h1{font-size:1.45rem;letter-spacing:.02em}.age-toggle{padding-inline:.45rem}}
+.stock-add-section{padding:.75rem 0;border-top:1px solid var(--line)}#stock-add-panel{margin-bottom:.65rem}
 </style>
 </head>
 <body>
@@ -50,11 +51,10 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 <main class="shell">
 <p id="storage" class="muted" hidden>瀏覽器目前無法儲存資料，本次操作會暫存在記憶體。</p>
 <div id="inventory">
-<section class="card"><div class="section-head"><h2>家庭冰箱</h2><a href="https://agu-family-kitchen.chummy-shark-7936.chatgpt.site/">開啟家庭版</a></div>
-<button id="export-stock" type="button">匯出庫存</button>
-</section>
-<section class="card"><div class="section-head"><h2 id="quick-title" tabindex="-1">快速選取</h2></div><div id="quick"></div></section>
-<section class="card"><h2>手動新增食材</h2>
+<section class="card" id="current-stock"><div class="section-head"><h2>現有庫存</h2><button id="stock-add-toggle" class="primary" type="button" aria-expanded="false" aria-controls="stock-add-panel">＋ 添加食材</button></div>
+<div id="stock-add-panel" hidden>
+<section class="stock-add-section"><div class="section-head"><h2 id="quick-title" tabindex="-1">快速選取</h2></div><div id="quick"></div></section>
+<section class="stock-add-section"><h2>手動新增食材</h2>
 <form id="add">
 <div class="fields">
 <label>食材名稱<input name="name" required maxlength="50" placeholder="例如：雞蛋" autocomplete="off"></label>
@@ -69,10 +69,13 @@ fieldset{border:0;padding:0;margin:.65rem 0;min-width:0}legend{font-weight:650;m
 </div>
 <button class="primary full" type="submit">＋ 新增至冰箱</button>
 </form></section>
-<section class="card" id="current-stock"><div class="section-head"><h2>現有庫存</h2><div class="actions"><button id="sample">載入範例</button><button id="clear">清空</button></div></div><div class="storage-legend" aria-label="保存方式圖例">
+</div><div class="storage-legend" aria-label="保存方式圖例">
 <span><i class="storage-marker chilled" aria-hidden="true"></i>冷藏</span>
 <span><i class="storage-marker frozen" aria-hidden="true"></i>冷凍</span>
 </div><p id="stock-notice" class="muted" role="status"></p><div id="stock"></div></section>
+<section class="card"><div class="section-head"><h2>家庭冰箱</h2><a href="https://agu-family-kitchen.chummy-shark-7936.chatgpt.site/">開啟家庭版</a></div>
+<button id="export-stock" type="button">匯出庫存</button>
+</section>
 </div>
 <div id="planner" hidden>
 <section class="card"><div class="section-head"><h2>三天菜單</h2><button class="primary" id="reroll">✨ 重新排餐</button></div>
@@ -580,9 +583,8 @@ function renderStock() {
  const selection = hadFocus ? [oldInput.selectionStart,oldInput.selectionEnd] : null;
  if (stockEdit && !state.stock.some(item => itemKey(item) === stockEdit.key)) stockEdit = null;
  container.replaceChildren();
- $("clear").disabled = !state.stock.length;
  if (!state.stock.length) {
-  container.append(node("p","冰箱庫存是空的。可使用快速選取、新增食材或載入範例。","muted"));
+  container.append(node("p","目前沒有庫存。","muted"));
   return;
  }
  for (const [category,label] of stockGroups) {
@@ -632,7 +634,7 @@ function stockLine(item) {
   state.stock = state.stock.filter(entry => itemKey(entry) !== key);
   refresh();
   if (neighborLabel) focusMatching($("stock"),neighborLabel);
-  else $("sample").focus();
+  else $("stock-add-toggle").focus();
   $("stock-notice").textContent = "已將 "+item.name+" 從庫存移除。";
  },"stock-icon stock-finish","吃完 "+item.name+unitLabel));
  return row;
@@ -1008,21 +1010,6 @@ $("export-stock").addEventListener("click",() => {
  link.remove();
  window.setTimeout(() => URL.revokeObjectURL(url),30000);
 });
-$("sample").addEventListener("click",() => {
- for (const id of ["egg","udon","pasta","firm","pumpkin","mushroom","spinach","mince","broth","rice"]) {
-  const item = ingredients[id];
-  if (!stockEntry(item)) changeStock(item,item.amount);
- }
- refresh();
- announce("已補入範例食材。");
-});
-$("clear").addEventListener("click",() => {
- if (!window.confirm("確定清空所有冰箱庫存？")) return;
- state.stock = [];
- refresh();
- $("sample").focus();
- announce("已清空冰箱庫存。");
-});
 $("start").addEventListener("change",event => {
  if (!parseDay(event.target.value)) {
   event.target.value = state.start;
@@ -1054,6 +1041,13 @@ $("purchase").addEventListener("click",() => {
  refresh();
  announce("已將 "+picked.length+" 項採買食材加入冰箱。");
 });
+function showStockAdd(open) {
+ const toggle = $("stock-add-toggle");
+ $("stock-add-panel").hidden = !open;
+ toggle.setAttribute("aria-expanded",String(open));
+ toggle.textContent = open ? "收起添加" : "＋ 添加食材";
+}
+$("stock-add-toggle").addEventListener("click",() => showStockAdd($("stock-add-panel").hidden));
 for (const control of document.querySelectorAll("[data-tab]")) {
  control.addEventListener("click",() => {
   for (const tab of document.querySelectorAll("[data-tab]")) {
@@ -1063,6 +1057,7 @@ for (const control of document.querySelectorAll("[data-tab]")) {
    else tab.removeAttribute("aria-current");
   }
   if (!$("age-panel").hidden) showAgePanel(false,false);
+  if (!$("stock-add-panel").hidden) showStockAdd(false);
   announce("");
   window.scrollTo(0,0);
  });
